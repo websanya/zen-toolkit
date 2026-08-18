@@ -1,0 +1,17 @@
+# Резервные копии, которые оставляют редакторы и мои же скрипты правки
+*.bak
+*.bak-*
+*.orig
+*~
+*.swp
+.DS_Store
+
+# Сборочное и локальное
+node_modules/
+vendor/
+composer.lock
+package-lock.json
+
+# Ничего личного в репозиторий
+.env
+*.log
