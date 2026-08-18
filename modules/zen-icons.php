@@ -134,13 +134,15 @@ function zen_icons_touch( $tags ) {
 	}
 
 	/*
-	 * Иконку Android (rel="icon" sizes="192x192") и плитку Windows
-	 * (msapplication-TileImage) тоже подменяем: это ярлык на домашнем экране,
+	 * Плитку Windows (msapplication-TileImage) тоже подменяем: это ярлык,
 	 * тот же случай, что и apple-touch-icon.
 	 *
-	 * А вот `sizes="32x32"` не трогаем — это значок во вкладке браузера, и там
-	 * фотография в шестнадцать пикселей превращается в пятно. Там остаётся
-	 * прежний знак.
+	 * А вот `rel="icon"` — ЛЮБОГО размера — не трогаем. Раньше 192×192
+	 * подменялся лицом «для Android-плитки», но Firefox берёт для вкладки
+	 * самый крупный rel="icon" — и показывал во вкладке фотографию вместо
+	 * знака (поймано на websanya.ru 19.08.2026). Вкладка важнее ярлыка:
+	 * оба rel="icon" остаются пиксельным знаком, лицо живёт на apple-touch,
+	 * плитке Windows и аватаре Fediverse.
 	 */
 	$tile = wp_get_attachment_image_src( $id, 'zen-touch-' . ZEN_TILE_SIZE );
 	$tile = ( $tile && (int) $tile[1] === ZEN_TILE_SIZE ) ? $tile[0] : '';
@@ -149,13 +151,6 @@ function zen_icons_touch( $tags ) {
 	foreach ( $tags as $tag ) {
 		if ( false !== strpos( $tag, 'apple-touch-icon' ) ) {
 			continue;   // свои соберём ниже
-		}
-		if ( '' !== $tile && false !== strpos( $tag, 'sizes="192x192"' ) ) {
-			$out[] = sprintf(
-				'<link rel="icon" href="%s" sizes="192x192" />',
-				esc_url( $tile )
-			);
-			continue;
 		}
 		if ( '' !== $tile && false !== strpos( $tag, 'msapplication-TileImage' ) ) {
 			$out[] = sprintf(
