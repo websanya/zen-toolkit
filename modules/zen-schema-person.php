@@ -299,7 +299,8 @@ function ws_schema_enclosure( $post_id ) {
 	// so everything from index 3 onwards has to be glued back together first.
 	$extra = array();
 	if ( isset( $parts[3] ) ) {
-		$maybe = maybe_unserialize( trim( implode( "\n", array_slice( $parts, 3 ) ) ) );
+		$serialized = trim( implode( "\n", array_slice( $parts, 3 ) ) );
+		$maybe = is_serialized( $serialized ) ? @unserialize( $serialized, array( 'allowed_classes' => false ) ) : false; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- legacy enclosure array.
 		if ( is_array( $maybe ) ) {
 			$extra = $maybe;
 		}
@@ -310,7 +311,7 @@ function ws_schema_enclosure( $post_id ) {
 		'url'      => set_url_scheme( $url, 'https' ),
 		'length'   => isset( $parts[1] ) ? (int) trim( $parts[1] ) : 0,
 		'mime'     => $mime,
-		'duration' => isset( $extra['duration'] ) ? (string) $extra['duration'] : '',
+		'duration' => isset( $extra['duration'] ) && is_scalar( $extra['duration'] ) ? (string) $extra['duration'] : '',
 	);
 }
 

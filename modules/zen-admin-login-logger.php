@@ -5,11 +5,14 @@
  */
 if (!defined('ABSPATH')) exit;
 
+// Production mu-плагин уже пишет те же события и загружается первым.
+if (function_exists('write_admin_log')) return;
+
 $hostname = $_SERVER['HTTP_HOST'] ?? 'unknown-site';
 $log_dir = function_exists( 'zen_env_audit_dir' ) ? zen_env_audit_dir() : '/var/www/admin-audit-logs';
 $log_file = rtrim($log_dir, '/') . '/' . $hostname . '_admin.log';
 
-function write_admin_log($message) {
+function zen_write_admin_log($message) {
     global $log_file, $log_dir;
 
     if (!is_dir($log_dir)) return;
@@ -21,11 +24,11 @@ function write_admin_log($message) {
 
 add_action('wp_login', function($login, $user) {
     if (!in_array('administrator', $user->roles)) return;
-    write_admin_log("LOGIN: $login");
+    zen_write_admin_log("LOGIN: $login");
 }, 10, 2);
 
 add_action('clear_auth_cookie', function() {
     $user = wp_get_current_user();
     if (empty($user->user_login) || !in_array('administrator', $user->roles)) return;
-    write_admin_log("LOGOUT: {$user->user_login}");
+    zen_write_admin_log("LOGOUT: {$user->user_login}");
 });
