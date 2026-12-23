@@ -3,7 +3,7 @@
  * Plugin Name:  Вебсаня Дзен
  * Plugin URI:   https://websanya.ru/
  * Description:  Свои доработки сайта, собранные в один плагин: безопасность, скорость, микроразметка, типографика. Каждый модуль включается отдельно.
- * Version:      2.6.1
+ * Version:      2.8.3
  * Author:       Александр Гончаров
  * Author URI:   https://websanya.ru/
  * Text Domain:  zen-toolkit
