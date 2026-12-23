@@ -10,10 +10,9 @@
  *              посреди названия.
  *
  *              Данные берутся со страницы «Владелец», в коде их нет.
- * Version:     1.0.0
  * Author:      websanya
  *
- * @package websanya-seo
+ * @package zen-toolkit
  */
 
 defined( 'ABSPATH' ) || exit;

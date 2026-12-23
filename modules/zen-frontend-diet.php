@@ -2,12 +2,11 @@
 /**
  * Plugin Name: Zen Frontend Diet
  * Description: Убирает запросы, которые страница делает зря: YouTube-плеер до клика, comment-reply без комментариев, отдельный файл fonts.css, легаси-ссылки в head.
- * Version: 1.0.0
  *
  * Живет в mu-plugins, а не в functions.php, чтобы не пересекаться с другими
  * правками темы. Ничего в теме не меняется.
  *
- * @package kadence-zen
+ * @package zen-toolkit
  */
 
 defined( 'ABSPATH' ) || exit;
