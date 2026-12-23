@@ -63,6 +63,16 @@ function zen_md_render() {
 		return;
 	}
 
+	// Главная может быть лентой posts без page_on_front: queried object тогда
+	// случайно указывает на последнюю запись, а не на содержимое front-page.php.
+	if ( 'index' === trim( $path, '/' ) ) {
+		$front = 'page' === get_option( 'show_on_front' ) ? get_post( (int) get_option( 'page_on_front' ) ) : null;
+		if ( $front && '' !== (string) $front->post_password ) {
+			zen_md_forbidden();
+		}
+		zen_md_send( zen_md_build_front(), home_url( '/' ) );
+	}
+
 	$id = url_to_postid( home_url( '/' . ltrim( $path, '/' ) . '/' ) );
 	if ( ! $id ) {
 		$id = url_to_postid( home_url( '/' . ltrim( $path, '/' ) ) );
@@ -83,15 +93,8 @@ function zen_md_render() {
 	if ( ! $id && $blog_id ) {
 		$blog_path = trim( (string) wp_make_link_relative( get_permalink( $blog_id ) ), '/' );
 		if ( $blog_path === trim( $path, '/' ) ) {
-			zen_md_send( zen_md_build_index( $blog_id ), get_permalink( $blog_id ) );
+			$id = $blog_id;
 		}
-	}
-
-	// Главная: постоянной ссылки вида «/что-то/» у неё нет, поэтому её
-	// markdown-версия живёт по фиксированному адресу /index.md.
-	$front_id = (int) get_option( 'page_on_front' );
-	if ( ! $id && $front_id && 'index' === trim( $path, '/' ) ) {
-		$id = $front_id;
 	}
 
 	$post = $id ? get_post( $id ) : null;
@@ -103,7 +106,11 @@ function zen_md_render() {
 		exit;
 	}
 
-	$md = zen_md_cached( $post );
+	if ( '' !== (string) $post->post_password ) {
+		zen_md_forbidden();
+	}
+
+	$md = ( $blog_id === (int) $post->ID ) ? zen_md_build_index( $blog_id ) : zen_md_cached( $post );
 
 	zen_md_send( $md, get_permalink( $post ) );
 }
@@ -137,6 +144,30 @@ function zen_md_send( $md, $canonical ) {
 	exit;
 }
 
+function zen_md_forbidden() {
+	status_header( 403 );
+	nocache_headers();
+	header( 'Content-Type: text/plain; charset=utf-8' );
+	echo "403 — защищённая страница доступна только в HTML.\n";
+	exit;
+}
+
+/** Главная: собственный шаблон, статическая страница или обычная лента. */
+function zen_md_build_front() {
+	$custom = apply_filters( 'zen_markdown_front_content', '' );
+	if ( is_string( $custom ) && '' !== trim( $custom ) ) {
+		return $custom;
+	}
+	if ( 'page' === get_option( 'show_on_front' ) ) {
+		$front = (int) get_option( 'page_on_front' );
+		$post  = $front ? get_post( $front ) : null;
+		if ( $post && 'publish' === $post->post_status ) {
+			return zen_md_cached( $post );
+		}
+	}
+	return zen_md_build_index( 0 );
+}
+
 /**
  * Оглавление блога: все записи с датами, адресами и кратким описанием.
  *
@@ -144,12 +175,17 @@ function zen_md_send( $md, $canonical ) {
  * @return string
  */
 function zen_md_build_index( $blog_id ) {
-	$out  = '# ' . zen_md_text( get_the_title( $blog_id ) ) . "\n\n";
-	$out .= '- Адрес: ' . get_permalink( $blog_id ) . "\n";
+	$title = $blog_id ? get_the_title( $blog_id ) : get_bloginfo( 'name' );
+	$url   = $blog_id ? get_permalink( $blog_id ) : home_url( '/' );
+	$out   = '# ' . zen_md_text( $title ) . "\n\n";
+	if ( ! $blog_id && get_bloginfo( 'description' ) ) {
+		$out .= '> ' . zen_md_text( get_bloginfo( 'description' ) ) . "\n\n";
+	}
+	$out .= '- Адрес: ' . $url . "\n";
 	$out .= '- Лента: ' . get_feed_link() . "\n\n";
 	$out .= "Оглавление блога. У каждой записи есть markdown-версия: тот же адрес с окончанием .md\n\n---\n\n";
 
-	$posts = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => -1 ) );
+	$posts = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'has_password' => false, 'numberposts' => -1 ) );
 	$out  .= '## Записи: ' . count( $posts ) . "\n\n";
 	foreach ( $posts as $p ) {
 		$cats = wp_get_post_terms( $p->ID, 'category', array( 'fields' => 'names' ) );
@@ -434,6 +470,10 @@ function zen_md_table( $el ) {
  * @return string
  */
 function zen_md_url( $post ) {
+	$post = get_post( $post );
+	if ( ! $post || '' !== (string) $post->post_password ) {
+		return '';
+	}
 	$link = get_permalink( $post );
 	if ( ! $link ) {
 		return '';
@@ -452,35 +492,35 @@ function zen_md_url( $post ) {
 	return untrailingslashit( $link ) . '.md';
 }
 
-/**
- * Объявить markdown-версию: тегом в head и заголовком ответа.
- *
- * Тег видят краулеры, заголовок — те, кто не разбирает HTML вовсе.
- * Обе формы стандартные: rel="alternate" с типом содержимого.
- */
-function zen_md_head_link() {
-	if ( ! is_singular( zen_md_post_types() ) && ! is_front_page() ) {
-		return;
+/** URL текущего HTML, а не записи, случайно выбранной основным запросом. */
+function zen_md_current_url() {
+	if ( is_front_page() ) {
+		$front = 'page' === get_option( 'show_on_front' ) ? get_post( (int) get_option( 'page_on_front' ) ) : null;
+		if ( $front && '' !== (string) $front->post_password ) {
+			return '';
+		}
+		$path = wp_parse_url( $_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH );
+		$home = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		// Пользовательский endpoint вроде /llms.txt может сохранить is_home.
+		return untrailingslashit( (string) $path ) === untrailingslashit( (string) $home )
+			? home_url( '/index.md' ) : '';
 	}
-	printf(
-		'<link rel="alternate" type="text/markdown" href="%s" />' . "\n",
-		esc_url( zen_md_url( get_queried_object_id() ) )
-	);
+	return is_singular( zen_md_post_types() ) ? zen_md_url( get_queried_object_id() ) : '';
+}
+
+function zen_md_head_link() {
+	$url = zen_md_current_url();
+	if ( $url ) {
+		printf( '<link rel="alternate" type="text/markdown" href="%s" />' . "\n", esc_url( $url ) );
+	}
 }
 add_action( 'wp_head', 'zen_md_head_link', 4 );
 
-/**
- * Тот же адрес заголовком ответа.
- *
- * @param array $headers Заголовки.
- * @return array
- */
+/** Тот же адрес заголовком ответа. */
 function zen_md_send_header( $headers ) {
-	if ( is_singular( zen_md_post_types() ) || is_front_page() ) {
-		$url = zen_md_url( get_queried_object_id() );
-		if ( $url ) {
-			$headers['Link'] = '<' . $url . '>; rel="alternate"; type="text/markdown"';
-		}
+	$url = zen_md_current_url();
+	if ( $url ) {
+		$headers['Link'] = '<' . $url . '>; rel="alternate"; type="text/markdown"';
 	}
 	return $headers;
 }
@@ -511,6 +551,10 @@ function zen_md_key( $id ) {
  */
 function zen_md_cached( $post ) {
 	$key = zen_md_key( $post->ID );
+	if ( 'publish' !== $post->post_status || '' !== (string) $post->post_password ) {
+		delete_transient( $key );
+		return '';
+	}
 	$md  = get_transient( $key );
 	if ( false === $md ) {
 		$md = zen_md_build( $post );
