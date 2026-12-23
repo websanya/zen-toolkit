@@ -1,154 +1,104 @@
-# Вебсаня Дзен
+English · [Русский](README.ru.md) · [Landing & Docs](https://websanya.github.io/zen-toolkit/)
 
-Плагин WordPress с личными доработками сайта [websanya.ru](https://websanya.ru/):
-безопасность, скорость, микроразметка, типографика. Каждый модуль
-включается своей галочкой.
+# zen-toolkit
 
-Раньше это были девять mu-плагинов. Они грузились всегда и не отключались — а
-значит, любую из доработок нельзя было проверить выключением. Здесь они стали
-модулями с чекбоксом, разложенными по четырём страницам настроек.
+20 modular WordPress tweaks grown out of 9 mu-plugins. Each module toggles from its own checkbox in the admin screen, so you can isolate or disable any behavior without editing code.
 
-## Зачем это выложено
+## Requirements
 
-Не как готовый продукт, а как рабочий пример: как собрать накопившиеся mu-плагины
-в один управляемый плагин, не потеряв возможность выключить каждую доработку по
-отдельности. Отдельные модули (webp по `Accept`, сброс кэша nginx, разметка
-Person) вполне могут пригодиться целиком.
+- PHP 8.0 or newer
+- WordPress 6.0 or newer
+- Optional nginx and Imagick; dependent modules check availability at load time through `includes/zen-deps.php` and report missing pieces on the module card
 
-## Требования
+## Installation
 
-- PHP 8.0 и новее
-- WordPress 6.0 и новее
-- Часть модулей ждёт nginx и расширение Imagick — они сами проверяют это при
-  загрузке и на карточке модуля пишут, чего не хватает (`includes/zen-deps.php`)
+On an existing site, write the map of enabled modules into the `zen_modules` option before activating; otherwise every default module turns on at once, and same-named legacy mu-plugins will trigger a "cannot redeclare" fatal error.
 
-## Установка
-
-```
-cd wp-content/plugins
-git clone <адрес репозитория> zen-toolkit
-wp plugin activate zen-toolkit
-```
-
-Настройки — в админке, раздел «Дзен». Почти все модули включены по умолчанию
-(`default` в реестре); два модуля безопасности не выключаются из админки вовсе.
-При переносе на чужой сайт карту включённого стоит записать в опцию
-`zen_modules` **до** активации — иначе включится всё разом, а одноимённые
-старые mu-плагины дадут фатал «cannot redeclare».
-
-## Модули
-
-**Безопасность**
-
-| Модуль | Что делает |
-|---|---|
-| `zen-harden-rest` | Закрывает перечисление пользователей через REST API |
-| `zen-admin-login-logger` | Пишет входы в админку в отдельный журнал |
-| `zen-csp` | Формирует хеши доверенных inline-скриптов для политики CSP |
-| `zen-contact-form` | Проверяет обязательные поля формы contact, подавляет повторы и сохраняет текст при ошибке |
-
-**Скорость**
-
-| Модуль | Что делает |
-|---|---|
-| `zen-frontend-diet` | Убирает лишнее из `<head>`: эмодзи, oEmbed, генератор |
-| `zen-webp` | Отдаёт `.webp` рядом с оригиналом по заголовку `Accept` |
-| `zen-nginx-cache-purge` | Чистит `fastcgi_cache` при правке записи и комментариях |
-| `zen-gallery-sizes` | Просит у ядра только те размеры картинок, что реально нужны |
-
-**Разметка и соцсети**
-
-| Модуль | Что делает |
-|---|---|
-| `zen-schema-person` | JSON-LD `Person` для владельца сайта |
-| `zen-og-card` | Открытый граф и карточка Twitter без SEO-плагина |
-| `zen-embed-titles` | Осмысленные заголовки у встроенных плееров |
-| `zen-tg-instantview` | Instant View для Telegram, только для записей |
-| `zen-icons` | Иконки сайта, включая Android и плитку Windows |
-
-**Тексты**
-
-| Модуль | Что делает |
-|---|---|
-| `zen-typo` | Русская типографика: кавычки, тире, неразрывные пробелы |
-| `zen-markdown` | Markdown в редакторе и в комментариях |
-| `zen-comment-code-tags` | Подсветка `<code>` в комментариях |
-| `zen-related` | Похожие записи без запроса на каждый вывод |
-| `zen-seo-hygiene` | Мелкие правки заголовков и описаний |
-| `zen-404` | Страница 404 с поиском по сайту |
-| `zen-metrika` | Отложенная Яндекс.Метрика с учётом Do Not Track и Global Privacy Control |
-
-## Перенос на другой сайт
-
-Плагин на это рассчитан. Пути к каталогам не зашиты в код, а определяются на
-месте — `includes/zen-env.php`. То, что всё-таки привязано к владельцу
-(имя, ссылки на профили, номер счётчика), помечено в реестре ключом `bound` и
-показано на карточке модуля, чтобы было видно, что менять.
-
-Этот репозиторий — канонический источник: копии на сайтах раскатываются
-отсюда, а не правятся на месте.
+Install the packaged release archive (excludes `tests/`, `site/`, and `scripts/` so WordPress updates cleanly without `.git/`):
 
 ```bash
-git clone <адрес репозитория> && cd zen-toolkit
-rsync -a --exclude=.git ./ /var/www/САЙТ/public_html/wp-content/plugins/zen-toolkit/
-chown -R www-data:www-data /var/www/САЙТ/public_html/wp-content/plugins/zen-toolkit
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
 ```
 
-Перед первой активацией на новом сайте: записать карту модулей в `zen_modules`,
-убрать одноимённые mu-плагины, задать `ZEN_NGINX_CACHE_DIR` в wp-config и
-сделать `wp rewrite flush` (иначе `/llms.txt` и `.md`-адреса отдают 404).
+## Modules
 
-## Подстройка под сайт-проект
+### Security
 
-Сайту, где «владелец» — проект или организация, а записи живут в своих типах,
-хватает фильтров из темы:
+| Module | What it does |
+|---|---|
+| `zen-harden-rest` | Closes user enumeration through the REST API for anonymous visitors |
+| `zen-admin-login-logger` | Writes admin logins and logouts to a separate audit log with date, time, and IP |
+| `zen-csp` | Builds hashes of trusted inline scripts and passes the policy to nginx through a service header |
+| `zen-contact-form` | Validates required fields of the `contact` form on the server, suppresses repeats, and keeps text on failure |
+
+### Speed
+
+| Module | What it does |
+|---|---|
+| `zen-frontend-diet` | Click-to-load YouTube and SoundCloud facades, strips Twitter widgets.js, trims unused head links |
+| `zen-webp` | Serves a `.webp` copy next to each image based on the `Accept` header |
+| `zen-nginx-cache-purge` | Purges the `fastcgi_cache` directory when posts and comments change |
+| `zen-gallery-sizes` | Replaces browser-side cropping of gallery tiles with pre-cut square image sizes |
+
+### Markup and social
+
+| Module | What it does |
+|---|---|
+| `zen-schema-person` | Repairs the Yoast graph with `Person`, job title, employer, `Organization`, and podcast markup |
+| `zen-og-card` | Renders a 1200x630 social card from owner profile fields |
+| `zen-embed-titles` | Gives embedded players an accessible title and numbers multiple players on one page |
+| `zen-tg-instantview` | Adds `title`, `og:url`, and `og:type` on Telegram Instant View pages |
+| `zen-icons` | Separates the tab favicon, Windows tile, and Fediverse avatar across three image slots |
+
+### Content and analytics
+
+| Module | What it does |
+|---|---|
+| `zen-typo` | Applies non-breaking spaces and Russian line-break rules on output |
+| `zen-markdown` | Serves posts and pages at the same URL with `.md` (heading, date, categories, body) |
+| `zen-comment-code-tags` | Allows `pre`, `br`, lists, and `class` on `code` in comments so snippets keep formatting |
+| `zen-related` | Adds a "More on this topic" block scored by shared tags, categories, and title words |
+| `zen-seo-hygiene` | Caps social image sizes, aligns RSS/PowerPress channel links, serves `robots.txt` and `llms.txt` |
+| `zen-404` | Suggests public posts with similar slugs on 404 and logs missed addresses |
+| `zen-metrika` | Deferred Yandex Metrika loaded after the first visitor action, respecting DNT and GPC |
+
+## Moving to another site
+
+Directory paths are resolved at runtime through `includes/zen-env.php`. Owner-specific fields (name, profile URLs, counter ID) live in `zen_owner` and are marked with the `bound` key in the registry so you can see what needs changing.
+
+Before activating on a new site, write the module map to `zen_modules`, remove same-named mu-plugins, set `ZEN_NGINX_CACHE_DIR` in `wp-config.php`, and run `wp rewrite flush` so `/llms.txt` and `.md` endpoints register properly.
+
+When the site represents a project or organization with custom post types, add theme filters instead of editing the plugin:
 
 ```php
 add_filter( 'zen_markdown_post_types', fn( $t ) => array_merge( $t, [ 'videos' ] ) );
-add_filter( 'zen_404_post_types',      fn( $t ) => array_merge( $t, [ 'videos' ] ) );
-add_filter( 'zen_llms_pages',          fn()     => [ 'vypuski' => 'реестр выпусков' /* … */ ] );
-add_filter( 'zen_llms_podcast_line',   fn()     => "- Подкаст: …\n" );
+add_filter( 'zen_404_post_types', fn( $t ) => array_merge( $t, [ 'videos' ] ) );
+add_filter( 'zen_rel_weak_tags', fn( $t ) => array_merge( $t, [ 'series' ] ) );
+add_filter( 'zen_llms_pages', fn() => [ 'episodes' => 'episode registry' ] );
+add_filter( 'zen_llms_podcast_line', fn() => "- Podcast: https://example.org/feed/podcast/\n" );
 ```
 
-Модуль `schema-person` в этом случае не включается: сущность сайта
-(Organization) задаётся в Yoast, а `llms.txt` сам подставит имя и описание
-сайта вместо пустых персональных полей.
+Leave `zen-schema-person` off in that setup; Yoast handles the `Organization` entity and `llms.txt` falls back to the WordPress site title and tagline.
 
-## Изменения
+## Data boundaries and CSP
 
-**2.9.0**: штатное обновление плагина из GitHub Releases через Update URI с проверкой SHA-256 (zen-updater); автоматическая проверка совместимости с PHP 8.0/8.4/8.5 и выпуск архива zen-toolkit.zip, update.json и SHA256SUMS.txt в GitHub Actions.
+- Public Markdown and 404 suggestions exclude `password-protected`, `private`, and `draft` posts before reading any cached transient.
+- `zen-contact-form` targets HTML Forms with slug `contact` and fields `NAME`, `EMAIL`, `MESSAGE`, and `CONSENT=1`. Duplicate submissions are suppressed for ten minutes with an HMAC-SHA256 key that stores no personal data. Database and mail failures return clear feedback and keep the visitor's text in the form.
+- External embeds (YouTube and SoundCloud) load on click. Do Not Track and Global Privacy Control stop Metrika before the deferred loader attaches; there is no `noscript` pixel.
+- `zen-csp` activates only when nginx passes `ZEN_CSP_TEMPLATE`. It emits `X-Zen-CSP` alongside the HTML response so script hashes and markup stay inside the same cache entry; nginx hides that internal header and sends the real `Content-Security-Policy`. Only scripts printed through `wp_print_inline_script_tag` or `wp_add_inline_script`, `powerpress_header`, and the exact Antispam Bee ID-swap pattern gain trust. Post content never does.
 
-**2.8.3**: новые модули zen-csp (хеши доверенных inline-скриптов для политики CSP) и zen-contact-form (форма contact с серверной проверкой полей); zen-404 и zen-markdown не выдают запароленные и закрытые записи: кэш 404 версионирован по типам записей, URL главной в Markdown корректный; zen-metrika: учет DNT и GPC, загрузка только в production-окружении; zen-frontend-diet: фасад SoundCloud, удаление Twitter widgets.js, inline-JS выводится через wp_print_inline_script_tag; zen-schema-person: безопасный unserialize с allowed_classes => false и проверкой is_scalar; zen-seo-hygiene: URL обложки PowerPress синхронизирован с каналом ленты; zen-admin-login-logger: защита от дубля mu-плагина.
+## Updates
 
-**2.6.1** — zen-icons больше не подменяет `rel="icon" 192×192` лицом:
-Firefox берёт для вкладки самый крупный `rel="icon"` и показывал фото
-вместо пиксельного знака. Лицо остаётся на apple-touch, плитке Windows
-и аватаре Fediverse; вкладка во всех браузерах — знак.
+The plugin declares a native `Update URI` pointing at `https://github.com/websanya/zen-toolkit`. `includes/zen-updater.php` fetches `update.json` from GitHub Releases and verifies the downloaded `zen-toolkit.zip` against its SHA-256 checksum via `hash_equals` before unpacking. Updates work in wp-admin and through `wp plugin update zen-toolkit`.
 
-**2.6.0** — портируемость: типы записей в `zen-markdown` и `zen-404` через
-фильтры (`zen_markdown_post_types`, `zen_404_post_types`) + резолвер `.md`
-научился CPT с адресами в корне (`url_to_postid()` их не берёт);
-`llms.txt` работает и без `schema-person` — фолбэки на имя/описание сайта и
-sameAs организации из Yoast, фильтры `zen_llms_pages` и
-`zen_llms_podcast_line`, пустые персональные блоки не печатаются.
-Обкатано переносом с websanya.ru на uwebdesign.ru.
+## Local checks
 
-**2.5.1** — исходная версия с websanya.ru.
+Run `make check` to execute `php -l`, `node --check`, standalone PHP tests, `scripts/build-site.py --check`, CSP and `innerHTML` hygiene checks, and `betterleaks`.
 
-## Границы данных и отправка формы
+## Security
 
-Публичный Markdown не отдаёт password-protected, private и draft, даже если старый transient ещё существует. Ограничение проверяется до чтения кэша. HTML-вход по паролю сохраняется; экспорт защищённых материалов запрещён.
+Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
-Модуль zen-contact-form работает с HTML Forms и формой со slug contact и полями NAME, EMAIL, MESSAGE, CONSENT. Обязательность проверяется сервером, согласие имеет значение 1. Повтор одинакового обращения подавляется на десять минут атомарным HMAC-ключом без личных данных. При отказе БД текст остаётся в форме; при сохранённой заявке и отказе уведомления повторная отправка не требуется.
+## License
 
-Сторонние видео и плееры подключаются по нажатию. Do Not Track и Global Privacy Control останавливают загрузку Метрики до обработчиков отложенного запуска; noscript-pixel не используется.
-
-### CSP и кэш HTML
-
-Модуль csp активируется только при передаче ZEN_CSP_TEMPLATE из nginx. Формирует хеши штатного inline-кода WordPress и передаёт политику в служебном X-Zen-CSP; nginx скрывает этот заголовок и выдаёт соответствующую CSP. Хеши и HTML сохраняются вместе, поэтому пересборка страницы не требует ручного обновления списка.
-
-Тема и собственные модули выводят доверенный код через wp_print_inline_script_tag/wp_add_inline_script. Произвольные script из содержимого не получают разрешения. Для Antispam Bee поддержан только точный безопасный шаблон перестановки ID полей; PowerPress перехватывается на его собственном callback wp_head. Ядро и сторонние плагины не изменяются.
-
-## Лицензия
-
-GPL-2.0-or-later, как и сам WordPress. Полный текст — в файле [LICENSE](LICENSE).
+GPL-2.0-or-later, matching WordPress. Full text is in [LICENSE](LICENSE).
