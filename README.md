@@ -116,6 +116,8 @@ add_filter( 'zen_llms_podcast_line',   fn()     => "- Подкаст: …\n" );
 
 ## Изменения
 
+**2.9.0**: штатное обновление плагина из GitHub Releases через Update URI с проверкой SHA-256 (zen-updater); автоматическая проверка совместимости с PHP 8.0/8.4/8.5 и выпуск архива zen-toolkit.zip, update.json и SHA256SUMS.txt в GitHub Actions.
+
 **2.8.3**: новые модули zen-csp (хеши доверенных inline-скриптов для политики CSP) и zen-contact-form (форма contact с серверной проверкой полей); zen-404 и zen-markdown не выдают запароленные и закрытые записи: кэш 404 версионирован по типам записей, URL главной в Markdown корректный; zen-metrika: учет DNT и GPC, загрузка только в production-окружении; zen-frontend-diet: фасад SoundCloud, удаление Twitter widgets.js, inline-JS выводится через wp_print_inline_script_tag; zen-schema-person: безопасный unserialize с allowed_classes => false и проверкой is_scalar; zen-seo-hygiene: URL обложки PowerPress синхронизирован с каналом ленты; zen-admin-login-logger: защита от дубля mu-плагина.
 
 **2.6.1** — zen-icons больше не подменяет `rel="icon" 192×192` лицом:
