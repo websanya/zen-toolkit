@@ -4,10 +4,9 @@
  * Description: Caps social images at 1200px, restores the empty channel <link>
  *              in the RSS/podcast feeds, and keeps Kadence template fragments
  *              out of the sitemap.
- * Version:     1.0.0
  * Author:      websanya
  *
- * @package websanya-seo
+ * @package zen-toolkit
  */
 
 defined( 'ABSPATH' ) || exit;
