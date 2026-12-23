@@ -1,0 +1,280 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      zip_sha256: ${{ steps.digests.outputs.zip_sha256 }}
+      update_sha256: ${{ steps.digests.outputs.update_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify tag matches plugin version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, sys
+          tag_name = os.environ["TAG_NAME"]
+          if not tag_name.startswith("v"):
+              sys.exit("fail-closed: tag %r must start with 'v'" % (tag_name,))
+          tag_ver = tag_name[1:]
+          strict = r"\d+\.\d+\.\d+"
+          if not re.fullmatch(strict, tag_ver):
+              sys.exit("fail-closed: tag version %r does not match %s" % (tag_ver, strict))
+          with open("zen-toolkit.php", encoding="utf-8") as f:
+              src = f.read()
+          m = re.search(r"^\s*\*+\s*Version:\s*(\S+)", src, re.M)
+          if not m:
+              sys.exit("fail-closed: 'Version:' header not found in zen-toolkit.php")
+          ver = m.group(1)
+          if not re.fullmatch(strict, ver):
+              sys.exit("fail-closed: plugin version %r does not match %s" % (ver, strict))
+          if ver != tag_ver:
+              sys.exit("fail-closed: tag %s != plugin version %s" % (tag_ver, ver))
+          print("OK: tag and plugin version match:", ver)
+          PY
+
+      - name: PHP lint
+        run: |
+          set -euo pipefail
+          find . -path ./.git -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: JS syntax check
+        run: |
+          set -euo pipefail
+          find . -path ./.git -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Standalone tests
+        run: |
+          set -euo pipefail
+          php tests/unified-modules.php && php tests/updater.php
+
+      - name: Build release archive
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          STAGE="${RUNNER_TEMP}/zen-toolkit-release"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/zen-toolkit"
+          for item in zen-toolkit.php LICENSE README.md includes admin modules assets; do
+            if [ -e "$item" ]; then
+              cp -a "$item" "$STAGE/zen-toolkit/"
+            fi
+          done
+          find "$STAGE" \( -name '*.DS_Store' -o -name '.DS_Store' -o -name '*.bak' -o -name '*.orig' -o -name '*.swp' -o -name '*~' -o -name '*.log' \) -delete
+          (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/zen-toolkit.zip" zen-toolkit)
+          (cd dist && sha256sum zen-toolkit.zip > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
+
+      - name: Generate update.json
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, sys
+
+          tag = os.environ["TAG_NAME"]
+          repo = os.environ["REPO"]
+          if not tag.startswith("v"):
+              sys.exit("fail-closed: tag %r must start with 'v'" % (tag,))
+          ver = tag[1:]
+          strict = r"\d+\.\d+\.\d+"
+          if not re.fullmatch(strict, ver):
+              sys.exit("fail-closed: tag %r does not match %s" % (tag, strict))
+
+          with open("zen-toolkit.php", encoding="utf-8") as f:
+              src = f.read()
+          m = re.search(r"^\s*\*+\s*Requires at least:\s*(\S+)", src, re.M)
+          if not m:
+              sys.exit("fail-closed: 'Requires at least:' header not found in zen-toolkit.php")
+          requires = m.group(1)
+
+          m = re.search(r"^\s*\*+\s*Requires PHP:\s*(\S+)", src, re.M)
+          if not m:
+              sys.exit("fail-closed: 'Requires PHP:' header not found in zen-toolkit.php")
+          requires_php = m.group(1)
+
+          m = re.search(r"^\s*\*+\s*Tested up to:\s*(\S+)", src, re.M)
+          if not m:
+              sys.exit("fail-closed: 'Tested up to:' header not found in zen-toolkit.php")
+          tested = m.group(1)
+
+          with open("README.md", encoding="utf-8") as f:
+              readme = f.read()
+          sec = re.search(r"^## Изменения\s*$", readme, re.M)
+          if not sec:
+              sys.exit("fail-closed: '## Изменения' section not found in README.md")
+          body = readme[sec.end():]
+          nxt = re.search(r"^##\s", body, re.M)
+          section = body[:nxt.start()] if nxt else body
+          marker = r"^\*\*" + re.escape(ver) + r"\*\*"
+          mm = re.search(marker, section, re.M)
+          if not mm:
+              sys.exit("fail-closed: changelog entry %s not found in README.md" % ver)
+          tail = section[mm.end():]
+          nx = re.search(r"^\*\*\d+\.\d+\.\d+\*\*", tail, re.M)
+          entry = tail[:nx.start()] if nx else tail
+          changelog = entry.strip().lstrip(":—-").strip()
+          if not changelog:
+              sys.exit("fail-closed: empty changelog entry for %s" % ver)
+
+          path = "dist/zen-toolkit.zip"
+          with open(path, "rb") as f:
+              digest = hashlib.sha256(f.read()).hexdigest()
+          if not re.fullmatch(r"[0-9a-f]{64}", digest):
+              sys.exit("fail-closed: bad sha256 digest")
+
+          data = {
+              "version": ver,
+              "url": "https://github.com/%s/releases/tag/%s" % (repo, tag),
+              "package": "https://github.com/%s/releases/download/%s/zen-toolkit.zip" % (repo, tag),
+              "sha256": digest,
+              "requires": requires,
+              "requires_php": requires_php,
+              "tested": tested,
+              "changelog": changelog,
+          }
+          out = "dist/update.json"
+          with open(out, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          with open(out, encoding="utf-8") as f:
+              json.load(f)
+          print("update.json written and validated:", out)
+          PY
+
+      - name: Validate update.json with updater
+        run: |
+          set -euo pipefail
+          php -r '
+          define("ABSPATH", "/");
+          define("HOUR_IN_SECONDS", 3600);
+          define("MINUTE_IN_SECONDS", 60);
+          function add_filter(...$x) {}
+          function add_action(...$x) {}
+          require "includes/zen-updater.php";
+          $raw = file_get_contents("dist/update.json");
+          $data = json_decode($raw, true);
+          $valid = zen_updater_validate_manifest($data);
+          if (!is_array($valid)) {
+              fwrite(STDERR, "fail-closed: update.json rejected by zen_updater_validate_manifest()\n");
+              exit(1);
+          }
+          echo "update.json accepted by zen_updater_validate_manifest(): " . $valid["version"] . "\n";
+          '
+
+      - name: Verify archive layout
+        run: |
+          set -euo pipefail
+          LIST=$(unzip -Z1 dist/zen-toolkit.zip)
+          if ! grep -qx 'zen-toolkit/zen-toolkit.php' <<<"$LIST"; then
+            echo "ERROR: zen-toolkit/zen-toolkit.php missing from archive"
+            exit 1
+          fi
+          if grep -Eq '(^|/)(\.git|\.github|tests)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/) in archive"
+            exit 1
+          fi
+          echo "Archive layout OK"
+
+      - name: Record artifact digests
+        id: digests
+        run: |
+          set -euo pipefail
+          ZIP_SHA=$(sha256sum dist/zen-toolkit.zip | awk '{print $1}')
+          UPDATE_SHA=$(sha256sum dist/update.json | awk '{print $1}')
+          echo "zip_sha256=${ZIP_SHA}" >> "$GITHUB_OUTPUT"
+          echo "update_sha256=${UPDATE_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-dist
+          path: dist/
+
+      - name: Verify downloaded artifact digests
+        env:
+          EXPECTED_ZIP_SHA: ${{ needs.build.outputs.zip_sha256 }}
+          EXPECTED_UPDATE_SHA: ${{ needs.build.outputs.update_sha256 }}
+        run: |
+          set -euo pipefail
+          for sha in "$EXPECTED_ZIP_SHA" "$EXPECTED_UPDATE_SHA"; do
+            if ! [[ "$sha" =~ ^[0-9a-f]{64}$ ]]; then
+              echo "fail-closed: invalid expected sha256: $sha"
+              exit 1
+            fi
+          done
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          ACTUAL_ZIP_SHA=$(sha256sum dist/zen-toolkit.zip | awk '{print $1}')
+          ACTUAL_UPDATE_SHA=$(sha256sum dist/update.json | awk '{print $1}')
+          if [ "$ACTUAL_ZIP_SHA" != "$EXPECTED_ZIP_SHA" ]; then
+            echo "fail-closed: zen-toolkit.zip sha256 mismatch"
+            exit 1
+          fi
+          if [ "$ACTUAL_UPDATE_SHA" != "$EXPECTED_UPDATE_SHA" ]; then
+            echo "fail-closed: update.json sha256 mismatch"
+            exit 1
+          fi
+          echo "Downloaded artifact digests verified"
+
+      - name: Attest build provenance
+        if: github.event.repository.private == false
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            dist/zen-toolkit.zip
+            dist/update.json
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG_NAME" --repo "$REPO" >/dev/null 2>&1; then
+            ASSETS=$(gh release view "$TAG_NAME" --repo "$REPO" --json assets --jq '.assets[].name')
+            for asset in zen-toolkit.zip update.json SHA256SUMS.txt; do
+              if grep -qx "$asset" <<<"$ASSETS"; then
+                echo "ERROR: asset $asset already published on release $TAG_NAME; refusing to overwrite"
+                exit 1
+              fi
+            done
+            gh release upload "$TAG_NAME" dist/zen-toolkit.zip dist/update.json dist/SHA256SUMS.txt --repo "$REPO"
+          else
+            gh release create "$TAG_NAME" dist/zen-toolkit.zip dist/update.json dist/SHA256SUMS.txt --repo "$REPO" --title "$TAG_NAME" --generate-notes --latest
+          fi

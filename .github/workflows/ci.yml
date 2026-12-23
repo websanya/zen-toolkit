@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.0', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: PHP lint
+        run: |
+          set -euo pipefail
+          find . -path ./.git -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Standalone tests
+        run: |
+          set -euo pipefail
+          php tests/unified-modules.php && php tests/updater.php
+
+      - name: JS syntax check
+        if: matrix.php == '8.5'
+        run: |
+          set -euo pipefail
+          find . -path ./.git -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Dry-run package check
+        if: matrix.php == '8.5'
+        run: |
+          set -euo pipefail
+          STAGE="${RUNNER_TEMP}/zen-toolkit-pkg"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/zen-toolkit"
+          for item in zen-toolkit.php LICENSE README.md includes admin modules assets; do
+            if [ -e "$item" ]; then
+              cp -a "$item" "$STAGE/zen-toolkit/"
+            fi
+          done
+          find "$STAGE" \( -name '*.DS_Store' -o -name '.DS_Store' -o -name '*.bak' -o -name '*.orig' -o -name '*.swp' -o -name '*~' -o -name '*.log' \) -delete
+          (cd "$STAGE" && zip -qr "${RUNNER_TEMP}/zen-toolkit-dryrun.zip" zen-toolkit)
+          LIST=$(unzip -Z1 "${RUNNER_TEMP}/zen-toolkit-dryrun.zip")
+          if ! grep -qx 'zen-toolkit/zen-toolkit.php' <<<"$LIST"; then
+            echo "ERROR: zen-toolkit/zen-toolkit.php missing from dry-run archive"
+            exit 1
+          fi
+          if grep -Eq '(^|/)(\.git|\.github|tests)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/) in dry-run archive"
+            exit 1
+          fi
+          echo "Dry-run package layout OK"

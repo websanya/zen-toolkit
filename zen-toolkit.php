@@ -7,8 +7,10 @@
  * Author:       Александр Гончаров
  * Author URI:   https://websanya.ru/
  * Text Domain:  zen-toolkit
+ * Requires at least: 6.0
+ * Tested up to:      7.1
  * Requires PHP: 8.0
- * Update URI:   false
+ * Update URI:   https://github.com/websanya/zen-toolkit
  *
  * Раньше это были девять mu-плагинов: грузились всегда и не отключались.
  * Здесь они стали модулями с галочкой, разложенными по четырём страницам.
@@ -80,6 +82,8 @@ if ( is_admin() ) {
 	require_once ZEN_DIR . 'admin/zen-admin.php';
 	require_once ZEN_DIR . 'admin/zen-images-admin.php';
 }
+
+require_once ZEN_DIR . 'includes/zen-updater.php';
 
 /** При включении плагина сбрасываем найденные пути: сервер мог смениться. */
 function zen_on_activate() {
