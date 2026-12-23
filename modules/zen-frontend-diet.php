@@ -71,19 +71,9 @@ function zen_diet_yt_facade( $html ) {
 				$watch .= '&t=' . $start;
 			}
 
-			// CSS печатается один раз и только в видимой отрисовке. the_content
-			// на странице выпуска прогоняется дважды: первый прогон — не в
-			// цикле и в вывод не попадает, и если печатать по простому флагу
-			// «первый раз», стили уедут именно в него, а на страницу не попадет
-			// ничего. Замерено: facadeCSS=0 при facade=1 на /podcast-10-…/.
-			$css = '';
-			if ( in_the_loop() && ! zen_diet_yt_css_done() ) {
-				$css = zen_diet_yt_css();
-				zen_diet_yt_css_done( true );
-			}
 			zen_diet_yt_seen( true );
 
-			return $css . sprintf(
+			return sprintf(
 				'<a class="zen-embed__poster" href="%1$s" data-zen-yt="%2$s" data-zen-yt-src="%3$s"' .
 				' rel="noopener" target="_blank">' .
 				'<span class="zen-embed__play" aria-hidden="true"></span>' .
@@ -116,35 +106,7 @@ function zen_diet_yt_seen( $set = false ) {
 	return $seen;
 }
 
-/**
- * Отдельный флаг для стилей: он поднимается только в видимой отрисовке,
- * тогда как zen_diet_yt_seen() — в любой.
- *
- * @param bool $set Поднять флаг.
- * @return bool
- */
-function zen_diet_yt_css_done( $set = false ) {
-	static $done = false;
-	if ( $set ) {
-		$done = true;
-	}
-	return $done;
-}
-
-/**
- * CSS фасада. Печатается инлайном прямо перед первым фасадом, а не в head:
- * первая версия ставила его в head по условию «в post_content встречается
- * youtu», и он приезжал на / и /talks/, где YouTube есть только текстовой
- * ссылкой в прозе и фасада нет. 700 байт мертвого CSS на двух шаблонах из
- * семи — ровно то, что этот плагин и должен убирать.
- *
- * Селекторы повторяют прием из style.css: базовое правило ссылок
- * `.entry-content a:not(.wp-block-button__link):not(.wp-element-button)`
- * весит (0,3,1), поэтому `.entry-content a.zen-embed__poster` без :not()
- * проиграло бы и подчеркивание осталось бы на месте.
- *
- * @return string HTML-блок <style>.
- */
+/** Styles belong in head, including embeds rendered after wp_head. */
 function zen_diet_yt_css() {
 	$css = '.entry-content a.zen-embed__poster:not(.wp-block-button__link):not(.wp-element-button)' .
 		'{position:absolute;top:0;right:0;bottom:0;left:0;inset:0;display:flex;flex-direction:column;align-items:center;' .
@@ -160,8 +122,84 @@ function zen_diet_yt_css() {
 		'transform:translate(-38%,-50%);border-style:solid;border-width:9px 0 9px 15px;' .
 		'border-color:transparent transparent transparent currentColor}';
 
+	$css .= '.zen-external-embed{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1rem;padding:1.25rem;border:1px solid var(--rule);background:var(--surface);text-align:center}' .
+		'.zen-external-embed:has(>iframe){display:block;padding:0;border:0;background:transparent}' .
+		'.zen-external-frame{display:block;width:100%;border:0}' .
+		'.zen-external-embed>iframe+a{display:block;margin-top:.5rem}' .
+		'.zen-external-note{font-size:.875em;color:var(--muted)}';
 	return '<style id="zen-embed-facade">' . $css . '</style>';
 }
+function zen_diet_embed_css_head() {
+	if ( ! is_feed() ) {
+		echo zen_diet_yt_css(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS.
+	}
+}
+add_action( 'wp_head', 'zen_diet_embed_css_head', 30 );
+
+/** Preserve the original player as inert markup until the visitor requests it. */
+function zen_diet_external_embeds( $html ) {
+	if ( is_feed() || is_admin() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return $html;
+	}
+	$html = preg_replace_callback( '~<iframe\b[^>]*>\s*</iframe>~i', static function ( $match ) {
+		$tags = new WP_HTML_Tag_Processor( $match[0] );
+		if ( ! $tags->next_tag( 'IFRAME' ) ) { return $match[0]; }
+		$src = $tags->get_attribute( 'src' );
+		if ( ! is_string( $src ) || 'w.soundcloud.com' !== strtolower( (string) wp_parse_url( $src, PHP_URL_HOST ) ) ) {
+			return $match[0];
+		}
+		zen_diet_external_seen( true );
+		$height = max( 150, min( 500, (int) $tags->get_attribute( 'height' ) ) );
+		$tags->remove_attribute( 'width' );
+		$tags->add_class( 'zen-external-frame' );
+		return sprintf(
+			'<span class="zen-external-embed" style="min-height:%1$dpx"><button type="button" class="zen-external-load">%2$s</button><span class="zen-external-note">%3$s</span><a href="%4$s" target="_blank" rel="noopener">%5$s</a><template>%6$s</template></span>',
+			$height, esc_html__( 'Загрузить SoundCloud', 'zen-toolkit' ),
+			esc_html__( 'Плеер подключится к SoundCloud после нажатия.', 'zen-toolkit' ),
+			esc_url( $src ), esc_html__( 'Открыть плеер SoundCloud', 'zen-toolkit' ), $tags->get_updated_html()
+		);
+	}, $html );
+	// Archive quotes already include their text and a link to the original tweet.
+	$html = preg_replace( '~<script\b[^>]*\bsrc=["\'](?:https?:)?//platform\.twitter\.com/widgets\.js[^"\']*["\'][^>]*>\s*</script>~i', '', $html );
+	return $html;
+}
+add_filter( 'the_content', 'zen_diet_external_embeds', 21 );
+
+function zen_diet_external_seen( $set = false ) {
+	static $seen = false;
+	if ( $set ) { $seen = true; }
+	return $seen;
+}
+function zen_diet_external_embed_js() {
+	if ( ! zen_diet_external_seen() ) { return; }
+	ob_start();
+	?>
+<script id="zen-external-embed-js">
+(function(){
+	'use strict';
+	document.addEventListener('click', function(event){
+		var button = event.target.closest && event.target.closest('.zen-external-load');
+		if (!button) { return; }
+		var box = button.closest('.zen-external-embed');
+		var template = box.querySelector('template');
+		var frame = template && template.content.querySelector('iframe');
+		if (!frame) { return; }
+		var source = box.querySelector('a');
+		box.replaceChildren(frame.cloneNode(true));
+		if (source) { box.appendChild(source); }
+		var player = box.querySelector('iframe');
+		player.setAttribute('tabindex', '0');
+		player.focus();
+	});
+}());
+</script>
+	<?php
+	$markup = ob_get_clean();
+	$start = strpos( $markup, '>' ) + 1;
+	$end = strrpos( $markup, '</script>' );
+	wp_print_inline_script_tag( substr( $markup, $start, $end - $start ), array( 'id' => 'zen-external-embed-js' ) );
+}
+add_action( 'wp_footer', 'zen_diet_external_embed_js', 31 );
 
 /**
  * JS фасада. Печатается инлайном в подвале и только если фасад реально
@@ -178,6 +216,7 @@ function zen_diet_yt_js() {
 	if ( ! zen_diet_yt_seen() ) {
 		return;
 	}
+	ob_start();
 	?>
 <script id="zen-embed-facade-js">
 (function(){
@@ -258,6 +297,10 @@ function zen_diet_yt_js() {
 }());
 </script>
 	<?php
+	$markup = ob_get_clean();
+	$start = strpos( $markup, '>' ) + 1;
+	$end = strrpos( $markup, '</script>' );
+	wp_print_inline_script_tag( substr( $markup, $start, $end - $start ), array( 'id' => 'zen-embed-facade-js' ) );
 }
 add_action( 'wp_footer', 'zen_diet_yt_js', 30 );
 
