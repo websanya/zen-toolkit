@@ -47,6 +47,16 @@ jobs:
           set -euo pipefail
           find . -path ./.git -prune -o -name '*.js' -print0 | xargs -0 -n1 node --check
 
+      - name: Site and web hygiene check
+        if: matrix.php == '8.5'
+        run: |
+          set -euo pipefail
+          python3 scripts/build-site.py --check
+          if grep -rn "innerHTML" assets/ site/; then
+            echo "ERROR: forbidden innerHTML usage found"
+            exit 1
+          fi
+
       - name: Dry-run package check
         if: matrix.php == '8.5'
         run: |
@@ -54,10 +64,8 @@ jobs:
           STAGE="${RUNNER_TEMP}/zen-toolkit-pkg"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/zen-toolkit"
-          for item in zen-toolkit.php LICENSE README.md includes admin modules assets; do
-            if [ -e "$item" ]; then
-              cp -a "$item" "$STAGE/zen-toolkit/"
-            fi
+          for item in zen-toolkit.php LICENSE README.md README.ru.md CHANGELOG.md SECURITY.md includes admin modules assets; do
+            cp -a "$item" "$STAGE/zen-toolkit/"
           done
           find "$STAGE" \( -name '*.DS_Store' -o -name '.DS_Store' -o -name '*.bak' -o -name '*.orig' -o -name '*.swp' -o -name '*~' -o -name '*.log' \) -delete
           (cd "$STAGE" && zip -qr "${RUNNER_TEMP}/zen-toolkit-dryrun.zip" zen-toolkit)
@@ -66,8 +74,8 @@ jobs:
             echo "ERROR: zen-toolkit/zen-toolkit.php missing from dry-run archive"
             exit 1
           fi
-          if grep -Eq '(^|/)(\.git|\.github|tests)/' <<<"$LIST"; then
-            echo "ERROR: forbidden paths (.git/, .github/, tests/) in dry-run archive"
+          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/) in dry-run archive"
             exit 1
           fi
           echo "Dry-run package layout OK"

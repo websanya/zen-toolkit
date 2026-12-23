@@ -71,15 +71,12 @@ jobs:
           STAGE="${RUNNER_TEMP}/zen-toolkit-release"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/zen-toolkit"
-          for item in zen-toolkit.php LICENSE README.md includes admin modules assets; do
-            if [ -e "$item" ]; then
-              cp -a "$item" "$STAGE/zen-toolkit/"
-            fi
+          for item in zen-toolkit.php LICENSE README.md README.ru.md CHANGELOG.md SECURITY.md includes admin modules assets; do
+            cp -a "$item" "$STAGE/zen-toolkit/"
           done
           find "$STAGE" \( -name '*.DS_Store' -o -name '.DS_Store' -o -name '*.bak' -o -name '*.orig' -o -name '*.swp' -o -name '*~' -o -name '*.log' \) -delete
           (cd "$STAGE" && zip -qr "$GITHUB_WORKSPACE/dist/zen-toolkit.zip" zen-toolkit)
           (cd dist && sha256sum zen-toolkit.zip > SHA256SUMS.txt)
-          cat dist/SHA256SUMS.txt
 
       - name: Generate update.json
         env:
@@ -116,22 +113,15 @@ jobs:
               sys.exit("fail-closed: 'Tested up to:' header not found in zen-toolkit.php")
           tested = m.group(1)
 
-          with open("README.md", encoding="utf-8") as f:
-              readme = f.read()
-          sec = re.search(r"^## Изменения\s*$", readme, re.M)
-          if not sec:
-              sys.exit("fail-closed: '## Изменения' section not found in README.md")
-          body = readme[sec.end():]
-          nxt = re.search(r"^##\s", body, re.M)
-          section = body[:nxt.start()] if nxt else body
-          marker = r"^\*\*" + re.escape(ver) + r"\*\*"
-          mm = re.search(marker, section, re.M)
-          if not mm:
-              sys.exit("fail-closed: changelog entry %s not found in README.md" % ver)
-          tail = section[mm.end():]
-          nx = re.search(r"^\*\*\d+\.\d+\.\d+\*\*", tail, re.M)
-          entry = tail[:nx.start()] if nx else tail
-          changelog = entry.strip().lstrip(":—-").strip()
+          with open("CHANGELOG.md", encoding="utf-8") as f:
+              changelog_md = f.read()
+          hdr = re.search(r"^## \[" + re.escape(ver) + r"\](?:\s+-\s+\d{4}-\d{2}-\d{2})?\s*$", changelog_md, re.M)
+          if not hdr:
+              sys.exit("fail-closed: changelog section ## [%s] not found in CHANGELOG.md" % ver)
+          tail = changelog_md[hdr.end():]
+          nxt = re.search(r"^## \[", tail, re.M)
+          entry = tail[:nxt.start()] if nxt else tail
+          changelog = entry.strip()
           if not changelog:
               sys.exit("fail-closed: empty changelog entry for %s" % ver)
 
@@ -157,8 +147,12 @@ jobs:
               f.write("\n")
           with open(out, encoding="utf-8") as f:
               json.load(f)
+          with open("dist/RELEASE_NOTES.md", "w", encoding="utf-8") as f:
+              f.write(changelog + "\n")
           print("update.json written and validated:", out)
           PY
+          (cd dist && sha256sum zen-toolkit.zip update.json > SHA256SUMS.txt)
+          cat dist/SHA256SUMS.txt
 
       - name: Validate update.json with updater
         run: |
@@ -188,8 +182,8 @@ jobs:
             echo "ERROR: zen-toolkit/zen-toolkit.php missing from archive"
             exit 1
           fi
-          if grep -Eq '(^|/)(\.git|\.github|tests)/' <<<"$LIST"; then
-            echo "ERROR: forbidden paths (.git/, .github/, tests/) in archive"
+          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/) in archive"
             exit 1
           fi
           echo "Archive layout OK"
@@ -276,5 +270,5 @@ jobs:
             done
             gh release upload "$TAG_NAME" dist/zen-toolkit.zip dist/update.json dist/SHA256SUMS.txt --repo "$REPO"
           else
-            gh release create "$TAG_NAME" dist/zen-toolkit.zip dist/update.json dist/SHA256SUMS.txt --repo "$REPO" --title "$TAG_NAME" --generate-notes --latest
+            gh release create "$TAG_NAME" dist/zen-toolkit.zip dist/update.json dist/SHA256SUMS.txt --repo "$REPO" --title "$TAG_NAME" --notes-file dist/RELEASE_NOTES.md --latest
           fi
