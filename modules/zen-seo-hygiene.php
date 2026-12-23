@@ -102,6 +102,30 @@ function ws_seo_feed_link( $value, $what = '' ) {
 }
 add_filter( 'get_bloginfo_rss', 'ws_seo_feed_link', 20, 2 );
 
+/** Keep PowerPress artwork's link consistent with the standard feed's channel link. */
+function ws_seo_powerpress_feed_url( $settings ) {
+	static $resolving = false;
+	if ( $resolving || ! is_array( $settings ) || ! is_feed() || is_archive() ) {
+		return $settings;
+	}
+	$feed = get_query_var( 'feed' );
+	if ( ! in_array( $feed, array( 'feed', 'rss2', 'podcast' ), true ) ) {
+		return $settings;
+	}
+	// PowerPress reads this option inside bloginfo_rss; resolve once through its full output pipeline.
+	$resolving = true;
+	try {
+		$url = apply_filters( 'bloginfo_rss', get_bloginfo_rss( 'url' ), 'url' );
+	} finally {
+		$resolving = false;
+	}
+	if ( is_string( $url ) && '' !== trim( $url ) ) {
+		$settings['url'] = $url;
+	}
+	return $settings;
+}
+add_filter( 'option_powerpress_feed', 'ws_seo_powerpress_feed_url' );
+
 /**
  * Drop WordPress core's site-icon <image> from the RSS2 / podcast feeds.
  *
