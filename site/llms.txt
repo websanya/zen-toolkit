@@ -1,0 +1,19 @@
+# zen-toolkit
+
+> zen-toolkit is a modular WordPress plugin that replaces nine mu-plugins with twenty toggleable modules. It adds nginx CSP script hashing through X-Zen-CSP, Markdown and llms.txt endpoints, Yandex Metrika that respects DNT and GPC, WebP delivery, click-to-load embeds, and GitHub Releases updates verified by SHA-256 checksums before unpacking.
+
+Requires PHP 8.0+ and WordPress 6.0+. License is GPL-2.0-or-later. Twenty toggleable modules across security, speed, markup and social, and content and analytics. Content endpoints skip private, password-protected, and draft posts, and analytics stop on DNT and GPC.
+
+## Pages
+
+- [English landing](https://websanya.github.io/zen-toolkit/): Modular overview with the full module table, quick start, limits, and FAQ.
+- [Russian landing](https://websanya.github.io/zen-toolkit/ru/): Русская версия посадочной страницы с таблицей модулей и границами.
+
+## Repository
+
+- [Source code](https://github.com/websanya/zen-toolkit): GitHub repository with releases, update.json, and SHA256SUMS.
+
+## Machine-readable mirrors
+
+- [Markdown EN](https://websanya.github.io/zen-toolkit/index.md): Plain Markdown mirror of the landing page.
+- [Markdown RU](https://websanya.github.io/zen-toolkit/ru/index.md): Русское Markdown-зеркало посадочной страницы.
