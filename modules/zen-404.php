@@ -298,11 +298,12 @@ function zen_404_suggestions( $limit = 3 ) {
 		return array();
 	}
 
-	$cache = 'zen404_' . md5( $slug . '|' . (int) $limit );
+	$types = zen_404_post_types();
+	$cache = 'zen404_v2_' . md5( $slug . '|' . (int) $limit . '|' . serialize( $types ) );
 	$ids   = get_transient( $cache );
 
 	if ( ! is_array( $ids ) ) {
-		$ids = zen_404_match( $slug, (int) $limit );
+		$ids = zen_404_match( $slug, (int) $limit, $types );
 		// Полсуток: боты долбят один и тот же мёртвый адрес сотнями запросов,
 		// и каждый раз перебирать все слаги сайта незачем.
 		set_transient( $cache, $ids, 12 * HOUR_IN_SECONDS );
@@ -311,7 +312,7 @@ function zen_404_suggestions( $limit = 3 ) {
 	$out = array();
 	foreach ( $ids as $id ) {
 		$post = get_post( $id );
-		if ( $post && 'publish' === $post->post_status ) {
+		if ( zen_404_is_public_match( $post, $types ) ) {
 			$out[] = array(
 				'url'   => get_permalink( $post ),
 				'title' => get_the_title( $post ),
@@ -322,22 +323,40 @@ function zen_404_suggestions( $limit = 3 ) {
 	return $out;
 }
 
+/** Разрешённые типы в устойчивом порядке для ключей кэша. */
+function zen_404_post_types() {
+	$types = array_filter( (array) apply_filters( 'zen_404_post_types', array( 'post', 'page' ) ), static function ( $type ) {
+		return is_string( $type ) && '' !== $type;
+	} );
+	$types = array_values( array_unique( $types ) );
+	sort( $types, SORT_STRING );
+	return $types;
+}
+
+/** Проверяем актуальные свойства записи даже при попадании в кэш. */
+function zen_404_is_public_match( $post, $types ) {
+	return $post && 'publish' === $post->post_status && '' === $post->post_password && in_array( $post->post_type, $types, true );
+}
+
 /** Собственно перебор. Вынесен отдельно, чтобы кэш обёртки читался. */
-function zen_404_match( $slug, $limit ) {
+function zen_404_match( $slug, $limit, $types = null ) {
 	global $wpdb;
 
-	$rows = wp_cache_get( 'zen_404_slugs', 'zen-toolkit' );
+	$types = null === $types ? zen_404_post_types() : $types;
+	if ( ! $types ) {
+		return array();
+	}
+	$cache = 'zen_404_slugs_v2_' . md5( serialize( $types ) );
+	$rows  = wp_cache_get( $cache, 'zen-toolkit' );
 	if ( false === $rows ) {
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$types = (array) apply_filters( 'zen_404_post_types', array( 'post', 'page' ) );
-		$in    = "'" . implode( "','", array_map( 'esc_sql', $types ) ) . "'";
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$in = "'" . implode( "','", array_map( 'esc_sql', $types ) ) . "'";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			"SELECT ID, post_name FROM {$wpdb->posts}
-			 WHERE post_status = 'publish' AND post_type IN ($in) AND post_name <> ''
+			 WHERE post_status = 'publish' AND post_password = '' AND post_type IN ($in) AND post_name <> ''
 			 LIMIT 2000"
 		);
-		wp_cache_set( 'zen_404_slugs', $rows, 'zen-toolkit', 5 * MINUTE_IN_SECONDS );
+		wp_cache_set( $cache, $rows, 'zen-toolkit', 5 * MINUTE_IN_SECONDS );
 	}
 
 	$want   = zen_404_tokens( $slug );
@@ -442,12 +461,13 @@ function zen_404_guess_for_path( $path ) {
 	if ( mb_strlen( $slug ) < 3 || ! preg_match( '~^[\w-]{3,120}$~u', $slug ) ) {
 		return null;
 	}
-	$ids = zen_404_match( $slug, 1 );
+	$types = zen_404_post_types();
+	$ids   = zen_404_match( $slug, 1, $types );
 	if ( ! $ids ) {
 		return null;
 	}
 	$post = get_post( $ids[0] );
-	return $post ? array( 'url' => get_permalink( $post ), 'title' => get_the_title( $post ) ) : null;
+	return zen_404_is_public_match( $post, $types ) ? array( 'url' => get_permalink( $post ), 'title' => get_the_title( $post ) ) : null;
 }
 
 /** Страница журнала. */
