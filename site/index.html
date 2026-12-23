@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="color-scheme" content="light dark">
+
+  <meta name="referrer" content="no-referrer">
+  <meta id="meta-theme-color" name="theme-color" content="#f4ede0">
+  <title>zen-toolkit | 20 modular WordPress tweaks &amp; CSP hashes</title>
+  <meta name="description" content="Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing, Markdown and llms.txt endpoints, DNT/GPC analytics, and SHA-256 updates.">
+  <link rel="canonical" href="https://websanya.github.io/zen-toolkit/">
+  <link rel="alternate" hreflang="en" href="https://websanya.github.io/zen-toolkit/">
+  <link rel="alternate" hreflang="ru" href="https://websanya.github.io/zen-toolkit/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://websanya.github.io/zen-toolkit/">
+  <link rel="alternate" type="text/markdown" href="https://websanya.github.io/zen-toolkit/index.md">
+  <link rel="me" href="https://websanya.ru/">
+  <link rel="me" href="https://github.com/websanya">
+  <link rel="me" href="https://t.me/websanya">
+  <link rel="me" href="https://habr.com/ru/users/websanya/">
+  <link rel="me" href="https://contacts.usetech.ru/websanya/">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="zen-toolkit">
+  <meta property="og:title" content="zen-toolkit | 20 modular WordPress tweaks &amp; CSP hashes">
+  <meta property="og:description" content="Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing, Markdown and llms.txt endpoints, DNT/GPC analytics, and SHA-256 updates.">
+  <meta property="og:url" content="https://websanya.github.io/zen-toolkit/">
+  <meta property="og:image" content="https://websanya.github.io/zen-toolkit/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="zen-toolkit · modular WordPress tweaks and CSP hashes">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="zen-toolkit | 20 modular WordPress tweaks &amp; CSP hashes">
+  <meta name="twitter:description" content="Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing, Markdown and llms.txt endpoints, DNT/GPC analytics, and SHA-256 updates.">
+  <meta name="twitter:image" content="https://websanya.github.io/zen-toolkit/og-image.png">
+  <meta name="twitter:image:alt" content="zen-toolkit · modular WordPress tweaks and CSP hashes">
+  <script src="theme-init.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://websanya.ru/#/schema/person/d2396e7429f1981ab0b746873ae3a117",
+      "name": "Alexander Goncharov",
+      "alternateName": "websanya",
+      "url": "https://websanya.ru/",
+      "sameAs": [
+        "https://github.com/websanya",
+        "https://t.me/websanya",
+        "https://habr.com/ru/users/websanya/",
+        "https://contacts.usetech.ru/websanya/"
+      ]
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://websanya.github.io/zen-toolkit/",
+      "url": "https://websanya.github.io/zen-toolkit/",
+      "name": "zen-toolkit | 20 modular WordPress tweaks & CSP hashes",
+      "description": "Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing, Markdown and llms.txt endpoints, DNT/GPC analytics, and SHA-256 updates.",
+      "isPartOf": {
+        "@id": "https://websanya.github.io/#website"
+      },
+      "inLanguage": "en",
+      "dateModified": "2026-12-24",
+      "primaryImageOfPage": "https://websanya.github.io/zen-toolkit/og-image.png",
+      "relatedLink": "https://github.com/websanya/zen-toolkit"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "websanya OSS",
+          "item": "https://websanya.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "zen-toolkit",
+          "item": "https://websanya.github.io/zen-toolkit/"
+        }
+      ]
+    },
+    {
+      "@type": [
+        "SoftwareApplication",
+        "SoftwareSourceCode"
+      ],
+      "name": "zen-toolkit",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS",
+      "programmingLanguage": [
+        "PHP",
+        "JavaScript"
+      ],
+      "softwareVersion": "2.10.0",
+      "datePublished": "2026-08-14",
+      "dateModified": "2026-12-24",
+      "license": "https://www.gnu.org/licenses/gpl-2.0.html",
+      "url": "https://websanya.github.io/zen-toolkit/",
+      "codeRepository": "https://github.com/websanya/zen-toolkit",
+      "downloadUrl": "https://github.com/websanya/zen-toolkit/releases",
+      "softwareRequirements": "WordPress 6.0+, PHP 8.0+",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "https://websanya.ru/#/schema/person/d2396e7429f1981ab0b746873ae3a117"
+      },
+      "inLanguage": "en",
+      "description": "Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing, Markdown and llms.txt endpoints, DNT/GPC analytics, and SHA-256 updates."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does zen-toolkit require nginx?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do updates verify the downloaded zip?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "includes/zen-updater.php reads update.json from GitHub Releases and compares the SHA-256 checksum of zen-toolkit.zip with hash_equals before unpacking, so a tampered archive never reaches disk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I enable only some modules on a new site?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Write the map of enabled modules into the zen_modules option before activating, remove same-named mu-plugins, set ZEN_NGINX_CACHE_DIR in wp-config.php, and run wp rewrite flush."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://websanya.github.io/zen-toolkit/">
+        <img class="brand-mark" src="favicon.svg" alt="" width="28" height="28">
+        <span>zen-toolkit</span>
+      </a>
+      <nav class="nav-controls" aria-label="Site navigation">
+        <a class="pill-link" href="https://websanya.github.io/">All projects</a>
+        <a class="pill-link" href="https://github.com/websanya/zen-toolkit">GitHub</a>
+        <a class="pill-link" href="./" aria-current="page">EN</a>
+        <a class="pill-link" href="ru/" hreflang="ru" lang="ru">RU</a>
+        <button
+          id="theme-toggle"
+          class="theme-btn"
+          type="button"
+          data-label-system="Theme auto"
+          data-label-light="Theme light"
+          data-label-dark="Theme dark"
+        >Theme auto</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <div class="hero">
+      <p class="eyebrow">WordPress 6.0+ · PHP 8.0+ · v2.10.0</p>
+      <h1>20 modular WordPress tweaks you can switch off one by one</h1>
+      <p class="lead">zen-toolkit grew out of nine mu-plugins and consolidated them into twenty modules. Each module has its own checkbox in the admin screen, so you can isolate any behavior without editing code.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/websanya/zen-toolkit">View on GitHub</a>
+        <a class="btn btn-secondary" href="https://github.com/websanya/zen-toolkit/releases">Releases &amp; SHA256</a>
+      </div>
+      <div class="meta-strip">
+        <span>20 modules</span>
+        <span>Zero runtime deps</span>
+        <span>X-Zen-CSP hashes</span>
+        <span>GPL-2.0-or-later</span>
+      </div>
+    </div>
+
+    <section aria-labelledby="sec-features">
+      <h2 id="sec-features">Key features</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>X-Zen-CSP hash collector</h3>
+          <p>zen-csp computes hashes of trusted inline scripts and hands the policy to nginx through a service header, so hashes and markup stay inside the same cache entry.</p>
+        </article>
+        <article class="card">
+          <h3>Markdown and llms.txt boundaries</h3>
+          <p>zen-markdown serves posts and pages at the same URL with .md, and zen-seo-hygiene emits llms.txt and robots.txt. Password-protected, private, and draft posts stay out.</p>
+        </article>
+        <article class="card">
+          <h3>Deferred analytics and embeds</h3>
+          <p>zen-metrika loads only after the first visitor action and stops on DNT or GPC. YouTube and SoundCloud facades open on click, so no third party sees the first visit.</p>
+        </article>
+        <article class="card">
+          <h3>SHA-256 GitHub updater</h3>
+          <p>includes/zen-updater.php reads update.json from GitHub Releases and verifies the zen-toolkit.zip checksum with hash_equals before unpacking.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-quick">
+      <h2 id="sec-quick">Quick start</h2>
+      <div class="code-card">
+        <div class="code-head">
+          <span>Install and activate via WP-CLI</span>
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-target="code-install"
+            data-copy-label="Copy"
+            data-copied-label="Copied"
+          >Copy</button>
+        </div>
+        <pre><code id="code-install"># On an existing site, write the zen_modules map first
+cd wp-content/plugins
+git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
+wp plugin activate zen-toolkit</code></pre>
+      </div>
+      <div class="code-card">
+        <div class="code-head">
+          <span>Theme filters for custom post types</span>
+          <button
+            class="copy-btn"
+            type="button"
+            data-copy-target="code-filters"
+            data-copy-label="Copy"
+            data-copied-label="Copied"
+          >Copy</button>
+        </div>
+        <pre><code id="code-filters">add_filter( &#x27;zen_markdown_post_types&#x27;, fn( $t ) =&gt; array_merge( $t, [ &#x27;videos&#x27; ] ) );
+add_filter( &#x27;zen_404_post_types&#x27;, fn( $t ) =&gt; array_merge( $t, [ &#x27;videos&#x27; ] ) );
+add_filter( &#x27;zen_rel_weak_tags&#x27;, fn( $t ) =&gt; array_merge( $t, [ &#x27;series&#x27; ] ) );
+add_filter( &#x27;zen_llms_pages&#x27;, fn() =&gt; [ &#x27;episodes&#x27; =&gt; &#x27;episode registry&#x27; ] );
+add_filter( &#x27;zen_llms_podcast_line&#x27;, fn() =&gt; &quot;- Podcast: https://example.org/feed/podcast/\n&quot; );</code></pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-modules">
+      <h2 id="sec-modules">All 20 modules</h2>
+      <div tabindex="0" role="region" aria-labelledby="sec-modules" class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Module</th>
+              <th scope="col">What it does</th>
+              <th scope="col">Category</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>zen-harden-rest</code></th>
+              <td>Closes user enumeration through the REST API for anonymous visitors</td>
+              <td>Security</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-admin-login-logger</code></th>
+              <td>Writes admin logins and logouts to a separate audit log with date, time, and IP</td>
+              <td>Security</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-csp</code></th>
+              <td>Builds hashes of trusted inline scripts and passes the policy to nginx through a service header</td>
+              <td>Security</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-contact-form</code></th>
+              <td>Validates required fields of the contact form, suppresses repeats, and keeps text on failure</td>
+              <td>Security</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-frontend-diet</code></th>
+              <td>Click-to-load YouTube and SoundCloud facades, strips Twitter widgets.js, trims unused head links</td>
+              <td>Speed</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-webp</code></th>
+              <td>Serves a .webp copy next to each image based on the Accept header</td>
+              <td>Speed</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-nginx-cache-purge</code></th>
+              <td>Purges the fastcgi_cache directory when posts and comments change</td>
+              <td>Speed</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-gallery-sizes</code></th>
+              <td>Replaces browser-side cropping of gallery tiles with pre-cut square image sizes</td>
+              <td>Speed</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-schema-person</code></th>
+              <td>Repairs the Yoast graph with Person, job title, employer, Organization, and podcast markup</td>
+              <td>Markup and social</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-og-card</code></th>
+              <td>Renders a 1200x630 social card from owner profile fields</td>
+              <td>Markup and social</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-embed-titles</code></th>
+              <td>Gives embedded players an accessible title and numbers multiple players on one page</td>
+              <td>Markup and social</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-tg-instantview</code></th>
+              <td>Adds title, og:url, and og:type on Telegram Instant View pages</td>
+              <td>Markup and social</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-icons</code></th>
+              <td>Separates the tab favicon, Windows tile, and Fediverse avatar across three image slots</td>
+              <td>Markup and social</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-typo</code></th>
+              <td>Applies non-breaking spaces and Russian line-break rules on output</td>
+              <td>Content and analytics</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-markdown</code></th>
+              <td>Serves posts and pages at the same URL with .md</td>
+              <td>Content and analytics</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-comment-code-tags</code></th>
+              <td>Allows pre, br, lists, and class on code in comments so snippets keep formatting</td>
+              <td>Content and analytics</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-related</code></th>
+              <td>Adds a More on this topic block scored by shared tags, categories, and title words</td>
+              <td>Content and analytics</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-seo-hygiene</code></th>
+              <td>Caps social image sizes, aligns RSS and PowerPress channel links, serves robots.txt and llms.txt</td>
+              <td>Content and analytics</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-404</code></th>
+              <td>Suggests public posts with similar slugs on 404 and logs missed addresses</td>
+              <td>Content and analytics</td>
+            </tr>
+            <tr>
+              <th scope="row"><code>zen-metrika</code></th>
+              <td>Deferred Yandex Metrika loaded after the first visitor action, respecting DNT and GPC</td>
+              <td>Content and analytics</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="sec-limits">
+      <h2 id="sec-limits">Limits and non-goals</h2>
+      <ul class="limits-list">
+          <li>nginx is required for X-Zen-CSP hashes and fastcgi_cache purge; the other modules run without it.</li>
+          <li>zen-contact-form expects an HTML Forms plugin with slug contact and fields NAME, EMAIL, MESSAGE, and CONSENT.</li>
+          <li>No external telemetry and no wordpress.org auto-sync; updates arrive only from GitHub Releases.</li>
+          <li>zen-schema-person stays off on organization sites; Yoast handles the Organization entity there.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="sec-faq">
+      <h2 id="sec-faq">FAQ</h2>
+      <div class="faq-list">
+        <details class="faq">
+          <summary>Does zen-toolkit require nginx?</summary>
+          <p>Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host.</p>
+        </details>
+        <details class="faq">
+          <summary>How do updates verify the downloaded zip?</summary>
+          <p>includes/zen-updater.php reads update.json from GitHub Releases and compares the SHA-256 checksum of zen-toolkit.zip with hash_equals before unpacking, so a tampered archive never reaches disk.</p>
+        </details>
+        <details class="faq">
+          <summary>Can I enable only some modules on a new site?</summary>
+          <p>Yes. Write the map of enabled modules into the zen_modules option before activating, remove same-named mu-plugins, set ZEN_NGINX_CACHE_DIR in wp-config.php, and run wp rewrite flush.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>Built by Alexander Goncharov (websanya). GPL-2.0-or-later.</span>
+      <div class="footer-links">
+          <a href="https://websanya.github.io/">Project hub</a>
+          <a href="https://github.com/websanya/zen-toolkit">GitHub</a>
+          <a href="https://websanya.github.io/zen-toolkit/index.md">Markdown</a>
+          <a href="https://websanya.github.io/zen-toolkit/llms.txt">llms.txt</a>
+          <a href="https://websanya.ru/">websanya.ru</a>
+      </div>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://websanya.github.io/zen-toolkit/sitemap.xml
