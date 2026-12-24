@@ -1,6 +1,17 @@
-English · [Русский](README.ru.md) · [Landing & Docs](https://websanya.github.io/zen-toolkit/)
-
-# zen-toolkit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
+    <img src="docs/assets/banner-light.png" alt="zen-toolkit: 20 modular WordPress tweaks for CSP, Markdown, llms.txt, and SHA-256 updates" width="100%">
+  </picture>
+</p>
+<h1 align="center">zen-toolkit</h1>
+<p align="center">
+  <a href="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml/badge.svg?branch=main" alt="Security"></a>
+  <a href="https://github.com/websanya/zen-toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/websanya/zen-toolkit" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/websanya/zen-toolkit" alt="License"></a>
+</p>
+<p align="center">English · <a href="README.ru.md">Русский</a> · <a href="https://websanya.github.io/zen-toolkit/">Landing &amp; Docs</a></p>
 
 20 modular WordPress tweaks grown out of 9 mu-plugins. Each module toggles from its own checkbox in the admin screen, so you can isolate or disable any behavior without editing code.
 

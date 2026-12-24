@@ -1,6 +1,17 @@
-[English](README.md) · Русский · [Сайт и документация](https://websanya.github.io/zen-toolkit/ru/)
-
-# zen-toolkit
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-ru-dark.png">
+    <img src="docs/assets/banner-ru-light.png" alt="zen-toolkit: 20 модулей WordPress для хешей CSP, Markdown, llms.txt и обновлений с SHA-256" width="100%">
+  </picture>
+</p>
+<h1 align="center">zen-toolkit</h1>
+<p align="center">
+  <a href="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml/badge.svg?branch=main" alt="Security"></a>
+  <a href="https://github.com/websanya/zen-toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/websanya/zen-toolkit" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/websanya/zen-toolkit" alt="License"></a>
+</p>
+<p align="center"><a href="README.md">English</a> · Русский · <a href="https://websanya.github.io/zen-toolkit/ru/">Сайт и документация</a></p>
 
 20 модульных доработок WordPress, выросших из 9 mu-плагинов. Каждый модуль включается своей галочкой в админке, поэтому любое поведение можно отключить или проверить без правки кода.
 
