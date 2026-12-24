@@ -5,7 +5,7 @@
 - Посадочная страница · https://websanya.github.io/zen-toolkit/ru/
 - Репозиторий · https://github.com/websanya/zen-toolkit
 - Релизы и SHA256 · https://github.com/websanya/zen-toolkit/releases
-- Версия · 2.10.1
+- Версия · 2.10.2
 - Лицензия · GPL-2.0-or-later
 
 ## Быстрый старт

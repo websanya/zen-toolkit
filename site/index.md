@@ -5,7 +5,7 @@ Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing,
 - Landing page · https://websanya.github.io/zen-toolkit/
 - Repository · https://github.com/websanya/zen-toolkit
 - Releases and SHA256 · https://github.com/websanya/zen-toolkit/releases
-- Version · 2.10.1
+- Version · 2.10.2
 - License · GPL-2.0-or-later
 
 ## Quick start
