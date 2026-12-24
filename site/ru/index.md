@@ -12,9 +12,7 @@
 
 ```bash
 # На действующем сайте сначала запишите карту zen_modules
-cd wp-content/plugins
-git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
-wp plugin activate zen-toolkit
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
 ```
 
 ## Модули

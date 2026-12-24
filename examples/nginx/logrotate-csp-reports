@@ -1,0 +1,22 @@
+# zen-toolkit reference: logrotate rule for the CSP violation log written by
+# examples/csp-report.php. The endpoint appends one JSON object per line
+# (JSON Lines), so daily rotation with a week of history is enough for a
+# modest site.
+#
+# Install as /etc/logrotate.d/zen-csp-reports. The create line matches the
+# endpoint default: the file belongs to www-data (the PHP-FPM user that
+# appends to it) and group adm, so the log readers in adm can read it.
+#
+# The directory itself must exist before the first run, logrotate only
+# creates the file:
+#   sudo install -d -o www-data -g adm -m 0750 /var/log/site-browser-policy
+/var/log/site-browser-policy/violations.jsonl {
+    su www-data adm
+    daily
+    maxsize 5M
+    rotate 7
+    compress
+    missingok
+    notifempty
+    create 0660 www-data adm
+}

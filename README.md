@@ -25,7 +25,7 @@
 
 On an existing site, write the map of enabled modules into the `zen_modules` option before activating; otherwise every default module turns on at once, and same-named legacy mu-plugins will trigger a "cannot redeclare" fatal error.
 
-Install the packaged release archive (excludes `tests/`, `site/`, `scripts/`, and Markdown documentation files such as `README.md`, `README.ru.md`, `CHANGELOG.md`, and `SECURITY.md`, so WordPress updates cleanly without `.git/` and deployed plugin directories do not expose documentation over HTTP):
+Install the packaged release archive (excludes `tests/`, `site/`, `scripts/`, `examples/`, and Markdown documentation files such as `README.md`, `README.ru.md`, `CHANGELOG.md`, and `SECURITY.md`, so WordPress updates cleanly without `.git/` and deployed plugin directories do not expose documentation over HTTP):
 
 ```bash
 wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
@@ -97,6 +97,13 @@ Leave `zen-schema-person` off in that setup; Yoast handles the `Organization` en
 - `zen-contact-form` targets HTML Forms with slug `contact` and fields `NAME`, `EMAIL`, `MESSAGE`, and `CONSENT=1`. Duplicate submissions are suppressed for ten minutes with an HMAC-SHA256 key that stores no personal data. Database and mail failures return clear feedback and keep the visitor's text in the form.
 - External embeds (YouTube and SoundCloud) load on click. Do Not Track and Global Privacy Control stop Metrika before the deferred loader attaches; there is no `noscript` pixel.
 - `zen-csp` activates only when nginx passes `ZEN_CSP_TEMPLATE`. It emits `X-Zen-CSP` alongside the HTML response so script hashes and markup stay inside the same cache entry; nginx hides that internal header and sends the real `Content-Security-Policy`. Only scripts printed through `wp_print_inline_script_tag` or `wp_add_inline_script`, `powerpress_header`, and the exact Antispam Bee ID-swap pattern gain trust. Post content never does.
+
+### Repo examples
+
+The repository keeps example material outside the release archive:
+
+- `examples/nginx/` holds `http-maps.conf`, `site-wordpress.conf`, `snippets/`, and `logrotate-csp-reports` for the nginx CSP wiring (`X-Zen-CSP`, `X-Zen-CSP-Exempt`), `fastcgi_cache` bypass (including `TelegramBot` for `zen-tg-instantview`), `$zen_webp` sidecars, and report log rotation. Locations that define their own `add_header` re-include the header snippet, and static `Cache-Control` omits `always` so 404 responses are not cached as immutable.
+- `examples/csp-report.php` is a standalone report sink for `/__csp_report` outside the webroot; it drops query strings, fragments, userinfo, script samples, IP addresses, and cookies; URL paths are kept.
 
 ## Updates
 

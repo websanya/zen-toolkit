@@ -39,7 +39,7 @@ jobs:
       - name: Standalone tests
         run: |
           set -euo pipefail
-          php tests/unified-modules.php && php tests/updater.php
+          php tests/unified-modules.php && php tests/updater.php && php tests/csp-report.php && php examples/csp-report.php
 
       - name: JS syntax check
         if: matrix.php == '8.5'
@@ -64,7 +64,7 @@ jobs:
           STAGE="${RUNNER_TEMP}/zen-toolkit-pkg"
           rm -rf "$STAGE"
           mkdir -p "$STAGE/zen-toolkit"
-          for item in zen-toolkit.php LICENSE README.md README.ru.md CHANGELOG.md SECURITY.md includes admin modules assets; do
+          for item in zen-toolkit.php LICENSE includes admin modules assets; do
             cp -a "$item" "$STAGE/zen-toolkit/"
           done
           find "$STAGE" \( -name '*.DS_Store' -o -name '.DS_Store' -o -name '*.bak' -o -name '*.orig' -o -name '*.swp' -o -name '*~' -o -name '*.log' \) -delete
@@ -74,8 +74,12 @@ jobs:
             echo "ERROR: zen-toolkit/zen-toolkit.php missing from dry-run archive"
             exit 1
           fi
-          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts)/' <<<"$LIST"; then
-            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/) in dry-run archive"
+          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts|docs|examples)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/, docs/, examples/) in dry-run archive"
+            exit 1
+          fi
+          if grep -Eiq '\.md$' <<<"$LIST"; then
+            echo "ERROR: Markdown files found in dry-run archive"
             exit 1
           fi
           echo "Dry-run package layout OK"

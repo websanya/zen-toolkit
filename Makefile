@@ -9,6 +9,8 @@ lint:
 test:
 	php tests/unified-modules.php
 	php tests/updater.php
+	php tests/csp-report.php
+	php examples/csp-report.php
 
 site-check:
 	python3 scripts/build-site.py --check

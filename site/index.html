@@ -131,7 +131,7 @@
           "name": "Does zen-toolkit require nginx?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host."
+            "text": "Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host. The repo also carries examples/nginx/ for the server wiring and examples/csp-report.php as the report sink."
           }
         },
         {
@@ -234,9 +234,7 @@
           >Copy</button>
         </div>
         <pre><code id="code-install"># On an existing site, write the zen_modules map first
-cd wp-content/plugins
-git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
-wp plugin activate zen-toolkit</code></pre>
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate</code></pre>
       </div>
       <div class="code-card">
         <div class="code-head">
@@ -389,7 +387,7 @@ add_filter( &#x27;zen_llms_podcast_line&#x27;, fn() =&gt; &quot;- Podcast: https
       <div class="faq-list">
         <details class="faq">
           <summary>Does zen-toolkit require nginx?</summary>
-          <p>Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host.</p>
+          <p>Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host. The repo also carries examples/nginx/ for the server wiring and examples/csp-report.php as the report sink.</p>
         </details>
         <details class="faq">
           <summary>How do updates verify the downloaded zip?</summary>

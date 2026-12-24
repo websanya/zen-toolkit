@@ -164,7 +164,7 @@ LIMITS_RU = (
 
 FAQS_EN = (
     ("Does zen-toolkit require nginx?",
-     "Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host."),
+     "Only two features do. X-Zen-CSP hashes need nginx to hide the service header and send the real Content-Security-Policy, and zen-nginx-cache-purge needs the fastcgi_cache directory. Everything else runs on any host. The repo also carries examples/nginx/ for the server wiring and examples/csp-report.php as the report sink."),
     ("How do updates verify the downloaded zip?",
      "includes/zen-updater.php reads update.json from GitHub Releases and compares the SHA-256 checksum of zen-toolkit.zip with hash_equals before unpacking, so a tampered archive never reaches disk."),
     ("Can I enable only some modules on a new site?",
@@ -173,7 +173,7 @@ FAQS_EN = (
 
 FAQS_RU = (
     ("Нужен ли zen-toolkit nginx?",
-     "Только две функции. Хеши X-Zen-CSP требуют nginx, чтобы скрыть служебный заголовок и выдать настоящий Content-Security-Policy, а zen-nginx-cache-purge нужен каталог fastcgi_cache. Остальное работает на любом хосте."),
+     "Только две функции. Хеши X-Zen-CSP требуют nginx, чтобы скрыть служебный заголовок и выдать настоящий Content-Security-Policy, а zen-nginx-cache-purge нужен каталог fastcgi_cache. Остальное работает на любом хосте. В репозитории есть examples/nginx/ для настройки сервера и examples/csp-report.php как приемник отчетов."),
     ("Как обновления проверяют загруженный архив?",
      "includes/zen-updater.php читает update.json из GitHub Releases и сверяет SHA-256 архива zen-toolkit.zip через hash_equals до распаковки, так что подмененный архив не попадает на диск."),
     ("Можно ли включить только часть модулей на новом сайте?",
@@ -181,7 +181,7 @@ FAQS_RU = (
 )
 
 _RU_PREPOSITIONS = "в|к|с|о|у|и|а|я"
-_NBSP_RE = re.compile(rf"(?<![\w-])(?:{_RU_PREPOSITIONS})(\s)")
+_NBSP_RE = re.compile(rf"(?<![\w-])({_RU_PREPOSITIONS})\s")
 
 
 def nbsp_ru(val: str) -> str:
@@ -190,7 +190,7 @@ def nbsp_ru(val: str) -> str:
     Only for visible RU body text. Titles, meta tags, JSON-LD, llms.txt,
     and Markdown mirrors must keep plain 0x20 spaces.
     """
-    return _NBSP_RE.sub("\u00a0", val)
+    return _NBSP_RE.sub(lambda m: m.group(1) + "\u00a0", val)
 
 
 def _json_ld(data: dict[str, Any]) -> str:
@@ -249,9 +249,7 @@ def _render_page(lang: str) -> str:
         code_install_title = t("Установка и активация через WP-CLI")
         code_install = (
             "# На действующем сайте сначала запишите карту zen_modules\n"
-            "cd wp-content/plugins\n"
-            "git clone https://github.com/websanya/zen-toolkit.git zen-toolkit\n"
-            "wp plugin activate zen-toolkit"
+            "wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate"
         )
         code_filters_title = t("Фильтры темы для своих типов записей")
         code_filters = (
@@ -309,9 +307,7 @@ def _render_page(lang: str) -> str:
         code_install_title = "Install and activate via WP-CLI"
         code_install = (
             "# On an existing site, write the zen_modules map first\n"
-            "cd wp-content/plugins\n"
-            "git clone https://github.com/websanya/zen-toolkit.git zen-toolkit\n"
-            "wp plugin activate zen-toolkit"
+            "wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate"
         )
         code_filters_title = "Theme filters for custom post types"
         code_filters = (
@@ -700,9 +696,7 @@ def _render_index_md(lang: str) -> str:
 
 ```bash
 # На действующем сайте сначала запишите карту zen_modules
-cd wp-content/plugins
-git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
-wp plugin activate zen-toolkit
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
 ```
 
 ## Модули
@@ -734,9 +728,7 @@ Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing,
 
 ```bash
 # On an existing site, write the zen_modules map first
-cd wp-content/plugins
-git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
-wp plugin activate zen-toolkit
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
 ```
 
 ## Modules

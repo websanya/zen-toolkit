@@ -131,7 +131,7 @@
           "name": "Нужен ли zen-toolkit nginx?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Только две функции. Хеши X-Zen-CSP требуют nginx, чтобы скрыть служебный заголовок и выдать настоящий Content-Security-Policy, а zen-nginx-cache-purge нужен каталог fastcgi_cache. Остальное работает на любом хосте."
+            "text": "Только две функции. Хеши X-Zen-CSP требуют nginx, чтобы скрыть служебный заголовок и выдать настоящий Content-Security-Policy, а zen-nginx-cache-purge нужен каталог fastcgi_cache. Остальное работает на любом хосте. В репозитории есть examples/nginx/ для настройки сервера и examples/csp-report.php как приемник отчетов."
           }
         },
         {
@@ -157,7 +157,7 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Перейти  содержимому</a>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="https://websanya.github.io/zen-toolkit/ru/">
@@ -185,10 +185,10 @@
     <div class="hero">
       <p class="eyebrow">WordPress 6.0+ · PHP 8.0+ · v2.10.2</p>
       <h1>20 модульных доработок WordPress, которые отключаются по одной</h1>
-      <p class="lead">zen-toolkit вырос из девяти mu-плагинов  собрал их  двадцать модулей. У каждого модуля своя галочка  админке, поэтому любое поведение можно изолировать без правки кода.</p>
+      <p class="lead">zen-toolkit вырос из девяти mu-плагинов и собрал их в двадцать модулей. У каждого модуля своя галочка в админке, поэтому любое поведение можно изолировать без правки кода.</p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/websanya/zen-toolkit">Открыть на GitHub</a>
-        <a class="btn btn-secondary" href="https://github.com/websanya/zen-toolkit/releases">Релизы  SHA256</a>
+        <a class="btn btn-secondary" href="https://github.com/websanya/zen-toolkit/releases">Релизы и SHA256</a>
       </div>
       <div class="meta-strip">
         <span>20 модулей</span>
@@ -203,19 +203,19 @@
       <div class="grid-2">
         <article class="card">
           <h3>Сборщик хешей X-Zen-CSP</h3>
-          <p>Модуль zen-csp считает хеши доверенных inline-скриптов  передает политику nginx через служебный заголовок, чтобы хеши  разметка оставались  одной записи кэша.</p>
+          <p>Модуль zen-csp считает хеши доверенных inline-скриптов и передает политику nginx через служебный заголовок, чтобы хеши и разметка оставались в одной записи кэша.</p>
         </article>
         <article class="card">
-          <h3>Границы Markdown  llms.txt</h3>
-          <p>Модуль zen-markdown отдает записи  страницы по тому же адресу  расширением .md,  zen-seo-hygiene выдает llms.txt  robots.txt. Закрытые, приватные  черновые записи исключены.</p>
+          <h3>Границы Markdown и llms.txt</h3>
+          <p>Модуль zen-markdown отдает записи и страницы по тому же адресу с расширением .md, а zen-seo-hygiene выдает llms.txt и robots.txt. Закрытые, приватные и черновые записи исключены.</p>
         </article>
         <article class="card">
-          <h3>Приватная аналитика  вставки</h3>
-          <p>Модуль zen-metrika грузится только после первого действия посетителя  останавливается при DNT или GPC. Заглушки YouTube  SoundCloud открываются по клику,  третьи стороны не видят первый визит.</p>
+          <h3>Приватная аналитика и вставки</h3>
+          <p>Модуль zen-metrika грузится только после первого действия посетителя и останавливается при DNT или GPC. Заглушки YouTube и SoundCloud открываются по клику, и третьи стороны не видят первый визит.</p>
         </article>
         <article class="card">
-          <h3>Обновления  GitHub  SHA-256</h3>
-          <p>Модуль includes/zen-updater.php читает update.json из GitHub Releases  сверяет контрольную сумму zen-toolkit.zip через hash_equals до распаковки.</p>
+          <h3>Обновления с GitHub и SHA-256</h3>
+          <p>Модуль includes/zen-updater.php читает update.json из GitHub Releases и сверяет контрольную сумму zen-toolkit.zip через hash_equals до распаковки.</p>
         </article>
       </div>
     </section>
@@ -224,7 +224,7 @@
       <h2 id="sec-quick">Быстрый старт</h2>
       <div class="code-card">
         <div class="code-head">
-          <span>Установка  активация через WP-CLI</span>
+          <span>Установка и активация через WP-CLI</span>
           <button
             class="copy-btn"
             type="button"
@@ -234,9 +234,7 @@
           >Копировать</button>
         </div>
         <pre><code id="code-install"># На действующем сайте сначала запишите карту zen_modules
-cd wp-content/plugins
-git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
-wp plugin activate zen-toolkit</code></pre>
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate</code></pre>
       </div>
       <div class="code-card">
         <div class="code-head">
@@ -276,98 +274,98 @@ add_filter( &#x27;zen_llms_podcast_line&#x27;, fn() =&gt; &quot;- Подкаст
             </tr>
             <tr>
               <th scope="row"><code>zen-admin-login-logger</code></th>
-              <td>Пишет входы  выходы администраторов  отдельный журнал  датой, временем  IP</td>
+              <td>Пишет входы и выходы администраторов в отдельный журнал с датой, временем и IP</td>
               <td>Безопасность</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-csp</code></th>
-              <td>Считает хеши доверенных inline-скриптов  передает политику nginx через служебный заголовок</td>
+              <td>Считает хеши доверенных inline-скриптов и передает политику nginx через служебный заголовок</td>
               <td>Безопасность</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-contact-form</code></th>
-              <td>Проверяет обязательные поля формы contact на сервере, подавляет повторы  сохраняет текст при ошибке</td>
+              <td>Проверяет обязательные поля формы contact на сервере, подавляет повторы и сохраняет текст при ошибке</td>
               <td>Безопасность</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-frontend-diet</code></th>
-              <td>Заглушки YouTube  SoundCloud по клику, удаление Twitter widgets.js, чистка лишних ссылок  head</td>
+              <td>Заглушки YouTube и SoundCloud по клику, удаление Twitter widgets.js, чистка лишних ссылок в head</td>
               <td>Скорость</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-webp</code></th>
-              <td>Отдает webp-копию рядом  картинкой по заголовку Accept</td>
+              <td>Отдает webp-копию рядом с картинкой по заголовку Accept</td>
               <td>Скорость</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-nginx-cache-purge</code></th>
-              <td>Чистит каталог fastcgi_cache при публикации  правке записей  новых комментариях</td>
+              <td>Чистит каталог fastcgi_cache при публикации и правке записей и новых комментариях</td>
               <td>Скорость</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-gallery-sizes</code></th>
-              <td>Заменяет обрезку галереи  браузере заранее нарезанными квадратными размерами</td>
+              <td>Заменяет обрезку галереи в браузере заранее нарезанными квадратными размерами</td>
               <td>Скорость</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-schema-person</code></th>
-              <td>Чинит граф Yoast  Person, должностью, работодателем, Organization  разметкой подкастов</td>
-              <td>Разметка  соцсети</td>
+              <td>Чинит граф Yoast с Person, должностью, работодателем, Organization и разметкой подкастов</td>
+              <td>Разметка и соцсети</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-og-card</code></th>
               <td>Рисует карточку 1200x630 для соцсетей из полей владельца</td>
-              <td>Разметка  соцсети</td>
+              <td>Разметка и соцсети</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-embed-titles</code></th>
-              <td>Добавляет доступные заголовки встроенным плеерам  нумерует их на странице</td>
-              <td>Разметка  соцсети</td>
+              <td>Добавляет доступные заголовки встроенным плеерам и нумерует их на странице</td>
+              <td>Разметка и соцсети</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-tg-instantview</code></th>
-              <td>Дописывает title, og:url  og:type на страницах Telegram Instant View</td>
-              <td>Разметка  соцсети</td>
+              <td>Дописывает title, og:url и og:type на страницах Telegram Instant View</td>
+              <td>Разметка и соцсети</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-icons</code></th>
-              <td>Разводит иконку вкладки, плитку Windows  аватар Fediverse по трем изображениям</td>
-              <td>Разметка  соцсети</td>
+              <td>Разводит иконку вкладки, плитку Windows и аватар Fediverse по трем изображениям</td>
+              <td>Разметка и соцсети</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-typo</code></th>
-              <td>Проставляет неразрывные пробелы  русские правила переносов при выводе</td>
-              <td>Тексты  аналитика</td>
+              <td>Проставляет неразрывные пробелы и русские правила переносов при выводе</td>
+              <td>Тексты и аналитика</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-markdown</code></th>
-              <td>Отдает записи  страницы по тому же адресу  расширением .md</td>
-              <td>Тексты  аналитика</td>
+              <td>Отдает записи и страницы по тому же адресу с расширением .md</td>
+              <td>Тексты и аналитика</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-comment-code-tags</code></th>
-              <td>Разрешает pre, br, списки  класс  code  комментариях</td>
-              <td>Тексты  аналитика</td>
+              <td>Разрешает pre, br, списки и класс у code в комментариях</td>
+              <td>Тексты и аналитика</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-related</code></th>
-              <td>Блок «Еще по теме» по общим меткам, рубрикам  словам заголовка</td>
-              <td>Тексты  аналитика</td>
+              <td>Блок «Еще по теме» по общим меткам, рубрикам и словам заголовка</td>
+              <td>Тексты и аналитика</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-seo-hygiene</code></th>
-              <td>Ограничивает размер соцкартинок, выравнивает ссылки RSS  PowerPress, отдает robots.txt  llms.txt</td>
-              <td>Тексты  аналитика</td>
+              <td>Ограничивает размер соцкартинок, выравнивает ссылки RSS и PowerPress, отдает robots.txt и llms.txt</td>
+              <td>Тексты и аналитика</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-404</code></th>
-              <td>Предлагает публичные записи  похожим слагом на 404  ведет журнал промахов</td>
-              <td>Тексты  аналитика</td>
+              <td>Предлагает публичные записи с похожим слагом на 404 и ведет журнал промахов</td>
+              <td>Тексты и аналитика</td>
             </tr>
             <tr>
               <th scope="row"><code>zen-metrika</code></th>
-              <td>Отложенная Яндекс.Метрика после первого действия посетителя  учетом DNT  GPC</td>
-              <td>Тексты  аналитика</td>
+              <td>Отложенная Яндекс.Метрика после первого действия посетителя с учетом DNT и GPC</td>
+              <td>Тексты и аналитика</td>
             </tr>
           </tbody>
         </table>
@@ -375,11 +373,11 @@ add_filter( &#x27;zen_llms_podcast_line&#x27;, fn() =&gt; &quot;- Подкаст
     </section>
 
     <section aria-labelledby="sec-limits">
-      <h2 id="sec-limits">Границы  не-цели</h2>
+      <h2 id="sec-limits">Границы и не-цели</h2>
       <ul class="limits-list">
-          <li>nginx нужен для хешей X-Zen-CSP  очистки fastcgi_cache; остальные модули работают  без него.</li>
-          <li>zen-contact-form ожидает плагин HTML Forms со слагом contact  полями NAME, EMAIL, MESSAGE  CONSENT.</li>
-          <li>Никакой внешней телеметрии  автосинхронизации  wordpress.org; обновления приходят только из GitHub Releases.</li>
+          <li>nginx нужен для хешей X-Zen-CSP и очистки fastcgi_cache; остальные модули работают и без него.</li>
+          <li>zen-contact-form ожидает плагин HTML Forms со слагом contact и полями NAME, EMAIL, MESSAGE и CONSENT.</li>
+          <li>Никакой внешней телеметрии и автосинхронизации с wordpress.org; обновления приходят только из GitHub Releases.</li>
           <li>zen-schema-person остается выключенным на сайтах организаций; за Organization там отвечает Yoast.</li>
       </ul>
     </section>
@@ -389,15 +387,15 @@ add_filter( &#x27;zen_llms_podcast_line&#x27;, fn() =&gt; &quot;- Подкаст
       <div class="faq-list">
         <details class="faq">
           <summary>Нужен ли zen-toolkit nginx?</summary>
-          <p>Только две функции. Хеши X-Zen-CSP требуют nginx, чтобы скрыть служебный заголовок  выдать настоящий Content-Security-Policy,  zen-nginx-cache-purge нужен каталог fastcgi_cache. Остальное работает на любом хосте.</p>
+          <p>Только две функции. Хеши X-Zen-CSP требуют nginx, чтобы скрыть служебный заголовок и выдать настоящий Content-Security-Policy, а zen-nginx-cache-purge нужен каталог fastcgi_cache. Остальное работает на любом хосте. В репозитории есть examples/nginx/ для настройки сервера и examples/csp-report.php как приемник отчетов.</p>
         </details>
         <details class="faq">
           <summary>Как обновления проверяют загруженный архив?</summary>
-          <p>includes/zen-updater.php читает update.json из GitHub Releases  сверяет SHA-256 архива zen-toolkit.zip через hash_equals до распаковки, так что подмененный архив не попадает на диск.</p>
+          <p>includes/zen-updater.php читает update.json из GitHub Releases и сверяет SHA-256 архива zen-toolkit.zip через hash_equals до распаковки, так что подмененный архив не попадает на диск.</p>
         </details>
         <details class="faq">
           <summary>Можно ли включить только часть модулей на новом сайте?</summary>
-          <p>Да. Перед активацией запишите карту включенных модулей  опцию zen_modules, уберите одноименные mu-плагины  задайте ZEN_NGINX_CACHE_DIR  wp-config.php, затем выполните wp rewrite flush.</p>
+          <p>Да. Перед активацией запишите карту включенных модулей в опцию zen_modules, уберите одноименные mu-плагины и задайте ZEN_NGINX_CACHE_DIR в wp-config.php, затем выполните wp rewrite flush.</p>
         </details>
       </div>
     </section>
