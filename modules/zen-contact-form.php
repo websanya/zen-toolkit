@@ -2,6 +2,8 @@
 /** Contact form: server requirements, duplicate suppression and honest feedback. */
 defined( 'ABSPATH' ) || exit;
 
+const ZEN_CONTACT_EVENTS_VERSION = 1;
+
 function zen_contact_form_matches( $form ) {
 	return is_object( $form ) && 'contact' === $form->slug;
 }

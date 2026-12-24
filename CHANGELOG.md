@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format is based on Keep a Changelog.
 
+## [2.10.2] - 2026-12-24
+
+- Restore `ZEN_CONTACT_EVENTS_VERSION = 1` in `zen-contact-form` for compatibility with external event telemetry health checks (with unit test coverage) ([#4](https://github.com/websanya/zen-toolkit/pull/4)).
+- Backport Russian typography cleanup and NBSP/entity normalization in `zen-seo-hygiene` (`llms.txt`) and `zen-markdown`, using project-appropriate phrasing when `zen-schema-person` is disabled ([#4](https://github.com/websanya/zen-toolkit/pull/4)).
+
 ## [2.10.1] - 2026-12-24
 
 - Exclude Markdown documentation files (`README.md`, `README.ru.md`, `CHANGELOG.md`, `SECURITY.md`) from the packaged `zen-toolkit.zip` release archive, with a fail-closed check in `Verify archive layout` (WordPress update metadata still builds from `CHANGELOG.md` into `update.json`) ([#1](https://github.com/websanya/zen-toolkit/pull/1)).

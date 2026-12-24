@@ -102,7 +102,7 @@ function zen_md_render() {
 		status_header( 404 );
 		nocache_headers();
 		header( 'Content-Type: text/plain; charset=utf-8' );
-		echo "404 — такой страницы нет.\n";
+		echo "404. Такой страницы нет.\n";
 		exit;
 	}
 
@@ -148,7 +148,7 @@ function zen_md_forbidden() {
 	status_header( 403 );
 	nocache_headers();
 	header( 'Content-Type: text/plain; charset=utf-8' );
-	echo "403 — защищённая страница доступна только в HTML.\n";
+	echo "403. Защищенная страница доступна только в HTML.\n";
 	exit;
 }
 
@@ -190,7 +190,7 @@ function zen_md_build_index( $blog_id ) {
 	foreach ( $posts as $p ) {
 		$cats = wp_get_post_terms( $p->ID, 'category', array( 'fields' => 'names' ) );
 		$out .= sprintf(
-			"- **[%s](%s)** — %s%s  \n  %s  \n  markdown: %s\n",
+			"- **[%s](%s)** · %s%s  \n  %s  \n  markdown: %s\n",
 			zen_md_text( get_the_title( $p ) ),
 			get_permalink( $p ),
 			get_the_date( 'Y-m-d', $p ),

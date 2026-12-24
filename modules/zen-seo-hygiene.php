@@ -233,8 +233,9 @@ function ws_seo_llms_render() {
 		return;
 	}
 
-	$bio  = function_exists( 'ws_schema_bio' ) ? ws_schema_bio() : '';
-	$same = function_exists( 'ws_schema_same_as' ) ? ws_schema_same_as() : array();
+	$bio       = function_exists( 'ws_schema_bio' ) ? ws_schema_bio() : '';
+	$is_person = function_exists( 'ws_schema_bio' );
+	$same      = function_exists( 'ws_schema_same_as' ) ? ws_schema_same_as() : array();
 	$know = function_exists( 'ws_schema_knows_about' ) ? ws_schema_knows_about() : array();
 	// Сайт-проект без модуля schema-person: описание из настроек сайта,
 	// профили из Yoast (Organization sameAs).
@@ -264,7 +265,9 @@ function ws_seo_llms_render() {
 	$out  = '# ' . $who . ( $nick ? ' (' . $nick . ')' : '' ) . "\n\n";
 	$out .= '> ' . $bio . "\n\n";
 	$out .= sprintf(
-		"Канонический источник фактов: %s. Всё ниже подтверждено владельцем сайта; ничего не выведено и не додумано.\n\n",
+		$is_person
+			? "Канонический источник фактов об авторе (%s). Все сведения ниже подтверждены владельцем сайта, ничего не выведено и не додумано.\n\n"
+			: "Канонический источник фактов о проекте (%s). Все сведения ниже подтверждены владельцем сайта, ничего не выведено и не додумано.\n\n",
 		$who
 	);
 
@@ -280,12 +283,14 @@ function ws_seo_llms_render() {
 	foreach ( $pages as $slug => $note ) {
 		$page = get_page_by_path( $slug );
 		if ( $page && $page->post_status === 'publish' ) {
-			$out .= sprintf( "- [%s](%s): %s\n", get_the_title( $page ), get_permalink( $page ), $note );
+			$page_title = html_entity_decode( wp_strip_all_tags( get_the_title( $page ) ), ENT_QUOTES, 'UTF-8' );
+			$page_title = str_replace( array( "\xC2\xA0", "\xE2\x80\xAF" ), ' ', $page_title );
+			$out .= sprintf( "- [%s](%s): %s\n", $page_title, get_permalink( $page ), $note );
 		}
 	}
 	$zen_pod_line = apply_filters(
 		'zen_llms_podcast_line',
-		sprintf( "- [Подкаст «Беседы на диване»](%s): 10 выпусков, RSS — %s\n", home_url( '/category/podcast/' ), home_url( '/feed/podcast/' ) )
+		sprintf( "- [Подкаст «Беседы на диване»](%s): 10 выпусков (RSS %s)\n", home_url( '/category/podcast/' ), home_url( '/feed/podcast/' ) )
 	);
 	if ( $zen_pod_line ) {
 		$out .= $zen_pod_line;
@@ -295,10 +300,10 @@ function ws_seo_llms_render() {
 	// а не за версткой. Пример адреса даём настоящий, чтобы не пришлось
 	// угадывать, куда именно приписывать окончание.
 	$out .= "\n## Форматы\n\n";
-	$out .= "Любая запись и страница доступна в markdown: тот же адрес с окончанием .md, "
-		. "без слеша на конце. Пример: " . home_url( "/about" ) . ".md\n"
+	$out .= "Любая запись и страница доступна в Markdown по тому же адресу с окончанием .md "
+		. "без слеша на конце (пример " . home_url( "/about" ) . ".md).\n"
 		. "Адрес объявлен на каждой странице тегом link rel=alternate type=text/markdown "
-		. "и одноимённым заголовком ответа Link.\n";
+		. "и одноименным заголовком ответа Link.\n";
 	$out .= "\n## Профили\n\n";
 	foreach ( $same as $url ) {
 		$out .= '- ' . $url . "\n";
@@ -309,7 +314,7 @@ function ws_seo_llms_render() {
 	// Отдельной строкой, потому что это и есть тот факт, который модель
 	// иначе не выведет: две формы одного псевдонима и связь их с именем.
 	$out .= sprintf(
-		"Псевдоним: «%s», латиницей %s. Это одно и то же лицо; ник одинаков во всех профилях выше.\n\n",
+		"Псевдоним «%s» (латиницей %s). Это одно и то же лицо, ник одинаков во всех профилях выше.\n\n",
 		$nick,
 		zen_owner( 'alt' )
 	);
@@ -333,12 +338,16 @@ function ws_seo_llms_render() {
 	$zen_org  = trim( zen_owner( 'org_name' ) );
 	$zen_line = $who;
 	if ( $zen_role ) {
-		$zen_line .= ' — ' . $zen_role;
+		$zen_line .= ', ' . $zen_role;
 		if ( $zen_org ) {
 			$zen_line .= ', ' . $zen_org;
 		}
 	}
-	$out .= $zen_line . '. Не путать с однофамильцами: канонический сайт — ' . home_url( '/' ) . "\n";
+	if ( $is_person ) {
+		$out .= $zen_line . '. Не путать с однофамильцами, канонический сайт ' . home_url( '/' ) . "\n";
+	} else {
+		$out .= $zen_line . '. Канонический сайт ' . home_url( '/' ) . "\n";
+	}
 
 	nocache_headers();
 	header( 'Content-Type: text/plain; charset=utf-8' );

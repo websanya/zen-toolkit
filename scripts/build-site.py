@@ -18,7 +18,7 @@ BASE_URL = "https://websanya.github.io/zen-toolkit"
 HUB_URL = "https://websanya.github.io/"
 REPO_URL = "https://github.com/websanya/zen-toolkit"
 RELEASE_URL = f"{REPO_URL}/releases"
-VERSION = "2.10.1"
+VERSION = "2.10.2"
 LASTMOD = "2026-12-24"
 DATE_PUBLISHED = "2026-08-14"
 
