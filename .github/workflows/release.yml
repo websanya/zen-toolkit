@@ -62,7 +62,7 @@ jobs:
       - name: Standalone tests
         run: |
           set -euo pipefail
-          php tests/unified-modules.php && php tests/updater.php
+          php tests/unified-modules.php && php tests/updater.php && php tests/csp-report.php && php examples/csp-report.php
 
       - name: Build release archive
         run: |
@@ -182,8 +182,8 @@ jobs:
             echo "ERROR: zen-toolkit/zen-toolkit.php missing from archive"
             exit 1
           fi
-          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts|docs)/' <<<"$LIST"; then
-            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/, docs/) in archive"
+          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts|docs|examples)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/, docs/, examples/) in archive"
             exit 1
           fi
           if grep -Eiq '\.md$' <<<"$LIST"; then

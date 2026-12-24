@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format is based on Keep a Changelog.
 
+## [Unreleased]
+
+- Added repo-only `examples/nginx/` (`http-maps.conf`, `site-wordpress.conf`, `snippets/`, `logrotate-csp-reports`), `examples/csp-report.php`, and `tests/csp-report.php`; excluded `examples/` from the release archive and aligned the CI dry-run package check with `release.yml` ([#5](https://github.com/websanya/zen-toolkit/pull/5)).
+- Fixed `nbsp_ru()` in `scripts/build-site.py`, which stripped single-letter Russian prepositions instead of keeping them before `U+00A0` on the Russian landing page ([#5](https://github.com/websanya/zen-toolkit/pull/5)).
+
 ## [2.10.2] - 2026-12-24
 
 - Restore `ZEN_CONTACT_EVENTS_VERSION = 1` in `zen-contact-form` for compatibility with external event telemetry health checks (with unit test coverage) ([#4](https://github.com/websanya/zen-toolkit/pull/4)).

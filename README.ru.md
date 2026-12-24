@@ -25,7 +25,7 @@
 
 На действующем сайте перед активацией запишите карту включенных модулей в опцию `zen_modules`; иначе включатся все модули по умолчанию, а одноименные старые mu-плагины вызовут фатал «cannot redeclare».
 
-Устанавливайте готовый архив релиза (в нем нет `tests/`, `site/`, `scripts/`, `.git/` и Markdown-документации, включая `README.md`, `README.ru.md`, `CHANGELOG.md` и `SECURITY.md`, поэтому обновления WordPress работают штатно, а развернутые каталоги плагина не отдают документацию по HTTP):
+Устанавливайте готовый архив релиза (в нем нет `tests/`, `site/`, `scripts/`, `examples/`, `.git/` и Markdown-документации, включая `README.md`, `README.ru.md`, `CHANGELOG.md` и `SECURITY.md`, поэтому обновления WordPress работают штатно, а развернутые каталоги плагина не отдают документацию по HTTP):
 
 ```bash
 wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
@@ -97,6 +97,13 @@ add_filter( 'zen_llms_podcast_line', fn() => "- Подкаст: https://example.
 - `zen-contact-form` работает с HTML Forms (slug `contact`, поля `NAME`, `EMAIL`, `MESSAGE` и `CONSENT=1`). Повторная отправка подавляется на десять минут атомарным ключом HMAC-SHA256 без личных данных. При отказе БД или почты форма сообщает об ошибке и сохраняет текст.
 - Внешние вставки (YouTube и SoundCloud) грузятся по клику. Do Not Track и Global Privacy Control останавливают Метрику до подключения отложенного загрузчика; `noscript`-пиксель не используется.
 - `zen-csp` включается только при передаче `ZEN_CSP_TEMPLATE` из nginx. Модуль возвращает заголовок `X-Zen-CSP` вместе с HTML, чтобы хеши и разметка лежали в одной записи кэша; nginx скрывает этот заголовок и выдает `Content-Security-Policy`. Доверенным считается только код через `wp_print_inline_script_tag` и `wp_add_inline_script`, `powerpress_header` и точный шаблон перестановки ID в Antispam Bee. Содержимое записей доверия не получает.
+
+### Примеры в репозитории
+
+В репозитории лежат примеры, которые не попадают в архив релиза:
+
+- `examples/nginx/` содержит `http-maps.conf`, `site-wordpress.conf`, `snippets/` и `logrotate-csp-reports` для настройки CSP (`X-Zen-CSP`, `X-Zen-CSP-Exempt`), правил обхода `fastcgi_cache` (включая `TelegramBot` для `zen-tg-instantview`), раздачи `$zen_webp` и ротации журналов отчетов. В `location` со своим `add_header` сниппет заголовков подключается повторно, а на статике `Cache-Control` задан без `always`, чтобы ответы 404 не залипали в кэше браузера.
+- `examples/csp-report.php` принимает отчеты на `/__csp_report` вне webroot и вырезает query-строки, фрагменты, userinfo, образцы скриптов, IP и cookies; пути URL сохраняются.
 
 ## Обновления
 

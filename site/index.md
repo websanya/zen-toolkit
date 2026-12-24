@@ -12,9 +12,7 @@ Modular WordPress plugin with 20 toggleable tweaks for nginx CSP script hashing,
 
 ```bash
 # On an existing site, write the zen_modules map first
-cd wp-content/plugins
-git clone https://github.com/websanya/zen-toolkit.git zen-toolkit
-wp plugin activate zen-toolkit
+wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
 ```
 
 ## Modules
