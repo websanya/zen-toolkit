@@ -182,8 +182,8 @@ jobs:
             echo "ERROR: zen-toolkit/zen-toolkit.php missing from archive"
             exit 1
           fi
-          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts)/' <<<"$LIST"; then
-            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/) in archive"
+          if grep -Eq '(^|/)(\.git|\.github|tests|site|scripts|docs)/' <<<"$LIST"; then
+            echo "ERROR: forbidden paths (.git/, .github/, tests/, site/, scripts/, docs/) in archive"
             exit 1
           fi
           if grep -Eiq '\.md$' <<<"$LIST"; then
