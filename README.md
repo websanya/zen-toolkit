@@ -14,7 +14,7 @@ English · [Русский](README.ru.md) · [Landing & Docs](https://websanya.g
 
 On an existing site, write the map of enabled modules into the `zen_modules` option before activating; otherwise every default module turns on at once, and same-named legacy mu-plugins will trigger a "cannot redeclare" fatal error.
 
-Install the packaged release archive (excludes `tests/`, `site/`, and `scripts/` so WordPress updates cleanly without `.git/`):
+Install the packaged release archive (excludes `tests/`, `site/`, `scripts/`, and Markdown documentation files such as `README.md`, `README.ru.md`, `CHANGELOG.md`, and `SECURITY.md`, so WordPress updates cleanly without `.git/` and deployed plugin directories do not expose documentation over HTTP):
 
 ```bash
 wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate
