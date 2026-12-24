@@ -1,0 +1,25 @@
+# .betterleaks.toml: BetterLeaks v2.0.3 targeted allowlist (zen-toolkit)
+#
+# Suppressed findings:
+#   generic-password (LOW confidence) on the synthetic WordPress
+#   post_password fixture literal in tests/unified-modules.php:8
+#   (commit 1e3b6e86d517c0d29da8ccdf07390dea92625fe0) and on the fixture
+#   literals in tests/404-suggestions.php:23,45 (commit
+#   8c80cd8609d5df16cef245ba1d3c829de401b855).
+#
+# Reason: synthetic unit-test fixtures verifying that password-protected
+# posts are excluded from the suggestions and markdown endpoints. The
+# values are test placeholders, not real credentials.
+#
+# Approver: websanya
+# Review / expiry: expired_at: 2027-06-24
+
+title = "zen-toolkit"
+filter = """
+finding["secret"] == "secret"
+  && ((attributes["git.sha"] == "1e3b6e86d517c0d29da8ccdf07390dea92625fe0" && attributes["path"] == "tests/unified-modules.php")
+      || (attributes["git.sha"] == "8c80cd8609d5df16cef245ba1d3c829de401b855" && attributes["path"] == "tests/404-suggestions.php"))
+"""
+
+[extend]
+useDefault = true

@@ -39,7 +39,9 @@ jobs:
           rm -f "/tmp/${ARCHIVE}" /tmp/betterleaks
 
       - name: Run BetterLeaks
-        run: betterleaks git --no-banner --redact .
+        run: |
+          betterleaks config check .betterleaks.toml
+          betterleaks git --no-banner --redact --config=.betterleaks.toml .
 
   trivy:
     name: Trivy filesystem & misconfig scan

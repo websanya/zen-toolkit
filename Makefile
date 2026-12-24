@@ -20,7 +20,11 @@ site-check:
 	grep -q "Content-Security-Policy" site/404.html
 
 secrets:
-	betterleaks git --no-banner --redact .
+	if betterleaks version | grep -q '^1\.'; then \
+		betterleaks git --no-banner --redact .; \
+	else \
+		betterleaks config check .betterleaks.toml && betterleaks git --no-banner --redact --config=.betterleaks.toml .; \
+	fi
 
 clean:
 	rm -rf dist
