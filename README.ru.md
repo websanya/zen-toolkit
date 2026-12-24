@@ -14,7 +14,7 @@
 
 На действующем сайте перед активацией запишите карту включенных модулей в опцию `zen_modules`; иначе включатся все модули по умолчанию, а одноименные старые mu-плагины вызовут фатал «cannot redeclare».
 
-Устанавливайте готовый архив релиза (в нем нет `tests/`, `site/`, `scripts/` и `.git/`, поэтому обновления WordPress работают штатно):
+Устанавливайте готовый архив релиза (в нем нет `tests/`, `site/`, `scripts/`, `.git/` и Markdown-документации, включая `README.md`, `README.ru.md`, `CHANGELOG.md` и `SECURITY.md`, поэтому обновления WordPress работают штатно, а развернутые каталоги плагина не отдают документацию по HTTP):
 
 ```bash
 wp plugin install https://github.com/websanya/zen-toolkit/releases/latest/download/zen-toolkit.zip --activate

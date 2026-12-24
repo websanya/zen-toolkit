@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format is based on Keep a Changelog.
 
+## [2.10.1] - 2026-12-24
+
+- Exclude Markdown documentation files (`README.md`, `README.ru.md`, `CHANGELOG.md`, `SECURITY.md`) from the packaged `zen-toolkit.zip` release archive, with a fail-closed check in `Verify archive layout` (WordPress update metadata still builds from `CHANGELOG.md` into `update.json`) ([#1](https://github.com/websanya/zen-toolkit/pull/1)).
+- Ignore local operational Markdown files (`*.local.md`, `MEMORY.md`, `STATE.md`, `SITE.md`, `SERVER.md`, `CHRONICLE.md`) in `.gitignore`, and add `CLAUDE.md` referencing `@AGENTS.md` ([#1](https://github.com/websanya/zen-toolkit/pull/1)).
+
 ## [2.10.0] - 2026-12-24
 
 - Empty default for the `zen_rel_weak_tags` filter.
