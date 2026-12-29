@@ -9,7 +9,7 @@
   <a href="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml/badge.svg?branch=main" alt="Security"></a>
   <a href="https://github.com/websanya/zen-toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/websanya/zen-toolkit" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/websanya/zen-toolkit" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--2.0--or--later-green" alt="License: GPL-2.0-or-later"></a>
 </p>
 <p align="center">English · <a href="README.ru.md">Русский</a> · <a href="https://websanya.github.io/zen-toolkit/">Landing &amp; Docs</a></p>
 
@@ -116,6 +116,10 @@ Run `make check` to execute `php -l`, `node --check`, standalone PHP tests, `scr
 ## Security
 
 Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+---
+
+[Support development of the plugin on Boosty](https://boosty.to/websanya)
 
 ## License
 
