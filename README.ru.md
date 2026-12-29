@@ -9,7 +9,7 @@
   <a href="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml"><img src="https://github.com/websanya/zen-toolkit/actions/workflows/security.yml/badge.svg?branch=main" alt="Security"></a>
   <a href="https://github.com/websanya/zen-toolkit/releases/latest"><img src="https://img.shields.io/github/v/release/websanya/zen-toolkit" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/websanya/zen-toolkit" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--2.0--or--later-green" alt="License: GPL-2.0-or-later"></a>
 </p>
 <p align="center"><a href="README.md">English</a> · Русский · <a href="https://websanya.github.io/zen-toolkit/ru/">Сайт и документация</a></p>
 
@@ -116,6 +116,10 @@ add_filter( 'zen_llms_podcast_line', fn() => "- Подкаст: https://example.
 ## Безопасность
 
 Сообщайте об уязвимостях приватно, как описано в [SECURITY.md](SECURITY.md).
+
+---
+
+[Поддержать разработку плагина на Boosty](https://boosty.to/websanya)
 
 ## Лицензия
 
