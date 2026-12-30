@@ -10,13 +10,24 @@
       var lang = params.get("lang");
       if (!lang) return;
       var htmlLang = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
-      var base = document.documentElement.getAttribute("data-asset-base") || "";
-      var hash = window.location.hash || "";
+      var rawBase = document.documentElement.getAttribute("data-asset-base") || "";
+      // Allowlist: rejects protocol-relative, foreign and unknown bases. Add any other shipped base here.
+      if (rawBase !== "" && rawBase !== "../") return;
+      // Only string literals reach the URL, never the DOM value itself.
+      var base = rawBase === "../" ? "../" : "";
+      var path;
       if (lang === "ru" && htmlLang !== "ru") {
-        window.location.replace(base + "ru/" + hash);
+        path = base + "ru/";
       } else if (lang === "en" && htmlLang !== "en") {
-        window.location.replace((base || "../") + hash);
+        path = base || "../";
+      } else {
+        return;
       }
+      // Resolve against the current page, not the bare origin, so subdirectory hosting keeps working.
+      var target = new URL(path, window.location.href);
+      if (target.origin !== window.location.origin) return;
+      target.hash = window.location.hash;
+      window.location.replace(target.href);
     } catch (e) {
       // Leave current document untouched.
     }
